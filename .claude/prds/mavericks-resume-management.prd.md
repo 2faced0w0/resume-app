@@ -19,31 +19,32 @@ Resumes for Mavericks are collected through the Superset platform in the 6th or 
 | Role | Context | Main need |
 |---|---|---|
 | Candidate (Maverick) | Campus hire before, during and after training | Keep a correct resume with little effort |
-| Batch coordinator | Runs one or more training batches | Invite candidates, load training data, chase gaps |
-| Execution team | Prepares business evaluations and deployments | Find candidates and download current resumes |
-| Administrator (proposed) | Owns access and configuration | Manage roles, catalogues, consent text |
+| Coordinator (the execution team) | Runs training batches and prepares business evaluations and deployments | Invite candidates, load training data, chase gaps, find candidates and download current resumes |
+| Training Manager (`admin` in code) | Owns access and configuration | Manage roles, catalogues, consent text |
 
 **Not for:** external recruiters, clients, applicants who are not invited, and employees outside the Mavericks program.
 
 ### Role-permission matrix (proposed)
 
-| Action | Candidate | Coordinator | Execution | Admin |
-|---|---|---|---|---|
-| View and edit own profile | Yes | - | - | - |
-| View other candidates' profiles | No | Own batches | Yes | Yes |
-| Edit another candidate's data | No | Own batches, logged | No | Yes, logged |
-| Invite candidates | No | Own batches | No | Yes |
-| Upload training Excel | No | Own batches | No | Yes |
-| Configure trainings and skills | No | Yes | No | Yes |
-| Send update-request email | No | Own batches | Yes | Yes |
-| Download resumes | Own | Own batches | Yes | Yes |
-| View dashboards | No | Own batches | Yes | Yes |
-| Manage roles and consent/NDA text | No | No | No | Yes |
-| View audit log | No | No | No | Yes |
+The execution team and batch coordinators are one role, Coordinator (decided 5 December 2026): they see every batch and change only the batches assigned to them.
+
+| Action | Candidate | Coordinator | Training Manager |
+|---|---|---|---|
+| View and edit own profile | Yes | - | - |
+| View other candidates' profiles | No | Yes | Yes |
+| Edit another candidate's data | No | Assigned batches, logged | Yes, logged |
+| Invite candidates | No | Assigned batches | Yes |
+| Upload training Excel | No | Assigned batches | Yes |
+| Configure trainings and skills | No | Yes | Yes |
+| Send update-request email | No | Yes | Yes |
+| Download resumes | Own | Yes | Yes |
+| View dashboards | No | Yes | Yes |
+| Manage roles and consent/NDA text | No | No | Yes |
+| View audit log | No | No | Yes |
 
 ## 4. Hypothesis
 
-We believe a **central, auto-updated resume repository in the standard Hexaware format** will **remove the wait for resume updates before business evaluations** for **coordinators, the execution team and Mavericks**. We will know we are right when a current resume is available on the same day it is requested.
+We believe a **central, auto-updated resume repository in the standard Hexaware format** will **remove the wait for resume updates before business evaluations** for **coordinators (the execution team) and Mavericks**. We will know we are right when a current resume is available on the same day it is requested.
 
 ## 5. Success metrics
 
@@ -80,7 +81,7 @@ All targets are proposals to be agreed once baselines are measured.
 |---|---|---|
 | AC-1 | There is no public or open self-registration anywhere in the application. | Must |
 | AC-2 | Coordinators sign in only through corporate single sign-on (SSO) with Microsoft Entra ID. The local deployment uses Clerk in its place. | Must |
-| AC-3 | Execution team and administrators sign in through the same SSO. | Must |
+| AC-3 | Training Managers sign in through the same SSO. | Must |
 | AC-4 | Candidates get an account only from an email invitation, and sign in with their email and the password they set during onboarding. The application manages this login itself, locally and hosted. | Must |
 | AC-5 | Coordinators can invite candidates individually or in bulk from Excel, and can resend or revoke. | Must |
 | AC-6 | Access follows the role matrix and is enforced for every view, download and change. | Must |
@@ -146,7 +147,7 @@ Training completion, certification and skill data arrives as Excel uploads. Ther
 | CP-4 | The source of each item is visible: imported, uploaded by coordinator, or entered by candidate. | Should |
 | CP-5 | Completeness and staleness indicators are shown per profile. | Must |
 | CP-6 | Automatic reminders are sent for incomplete or stale profiles. | Should |
-| UR-1 | Coordinators and the execution team can send update-request emails to one, selected or filtered candidates. | Must |
+| UR-1 | Coordinators can send update-request emails to one, selected or filtered candidates. | Must |
 | UR-2 | Each request shows status: sent, delivery failed, opened in app, completed, overdue. | Must |
 | EX-1 | Search and filter by name, batch, skill, certification, training and last-confirmed date. | Must |
 | EX-2 | Download one resume, or many as a single archive. | Must |
@@ -222,7 +223,7 @@ Confirmed: "remove login/signup completely" means no public self-registration. A
 
 **Acceptance criteria**
 - [ ] No page, link or direct request can create a candidate account without a valid invitation.
-- [ ] Staff access comes only from SSO plus a role assigned by an administrator.
+- [ ] Staff access comes only from SSO plus a role assigned by a Training Manager.
 - [ ] Sign-in and password-reset messages do not reveal whether an email address is registered.
 
 ### WF-6 Invite-only candidate onboarding
@@ -281,7 +282,7 @@ Confirmed: "remove login/signup completely" means no public self-registration. A
 - Resume output must follow `Hexaware_One_Page_Resume_Template.docx`.
 - Training data enters by Excel upload in the MVP.
 - Preferred stack for planning: React, Node.js (TypeScript), PostgreSQL.
-- Staff (coordinators, execution team, administrators) sign in with Microsoft Entra ID when hosted, and with Clerk in local development.
+- Staff (coordinators and Training Managers) sign in with Microsoft Entra ID when hosted, and with Clerk in local development.
 - Candidates sign in with email and password managed by the application.
 - Clerk is approved to hold candidate data only in local development mode; hosted environments do not use it.
 - Email outside local development is sent through Outlook.
@@ -317,7 +318,7 @@ Confirmed: "remove login/signup completely" means no public self-registration. A
 | Standard Hexaware format | RR-3, RR-5, template rules |
 | Periodic candidate review and update | CP-2, CP-3, CP-6 |
 | Quick download by execution team | EX-1 to EX-3, RR-4 |
-| Execution team sends update emails | UR-1, UR-2 |
+| Execution team (now Coordinator) sends update emails | UR-1, UR-2 |
 | Reduce turnaround time | Hypothesis, success metrics, EX-3 |
 | Dashboards and analytics | DA-1 to DA-4 |
 | Workflow 1: capture data from existing resume | WF-1 |

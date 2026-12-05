@@ -56,26 +56,73 @@ describe('admin routes', () => {
     expect(list.body).not.toContain('passwordHash');
   });
 
-  test('refuses every admin route to coordinators and the execution team', async () => {
-    for (const role of ['coordinator', 'execution'] as const) {
-      const other = await signedIn(role);
+  test('refuses every admin route to coordinators', async () => {
+    const other = await signedIn('coordinator');
 
-      expect((await other.call('GET', '/api/admin/staff')).statusCode).toBe(403);
-      expect((await other.call('GET', '/api/admin/audit')).statusCode).toBe(403);
-      expect((await other.call('POST', '/api/admin/batches', { code: 'B1', name: 'One' })).statusCode).toBe(403);
-      expect((await other.call('POST', `/api/admin/users/${other.user.id}/disable`)).statusCode).toBe(403);
+    expect((await other.call('GET', '/api/admin/staff')).statusCode).toBe(403);
+    expect((await other.call('GET', '/api/admin/audit')).statusCode).toBe(403);
+    expect((await other.call('POST', '/api/admin/batches', { code: 'B1', name: 'One' })).statusCode).toBe(403);
+    expect((await other.call('POST', `/api/admin/users/${other.user.id}/disable`)).statusCode).toBe(403);
+  });
+
+  test('never lets a coordinator widen their own rights', async () => {
+    const coordinator = await signedIn('coordinator');
+    const batch = await db.batch.create({ data: { code: 'B1', name: 'One' } });
+    const assignment = `/api/admin/batches/${batch.id}/coordinators/${coordinator.user.id}`;
+
+    const attempts = [
+      await coordinator.call('PUT', assignment),
+      await coordinator.call('DELETE', assignment),
+      await coordinator.call('GET', '/api/admin/batches'),
+      await coordinator.call('POST', '/api/admin/staff', { email: coordinator.user.email, name: 'C', role: 'admin' }),
+      await coordinator.call('DELETE', `/api/admin/staff/${coordinator.user.id}/roles/coordinator`),
+      await coordinator.call('POST', `/api/admin/users/${coordinator.user.id}/enable`),
+    ];
+
+    expect(attempts.map((response) => response.statusCode)).toEqual([403, 403, 403, 403, 403, 403]);
+    expect(await db.batchCoordinator.count()).toBe(0);
+    expect(await db.roleAssignment.count()).toBe(1);
+  });
+
+  test('leaves no batch assignment behind when the role is removed at the same moment', async () => {
+    const admin = await signedIn('admin');
+    const coordinator = await signedIn('coordinator');
+    const batch = await db.batch.create({ data: { code: 'B1', name: 'One' } });
+    const role = { userId: coordinator.user.id, role: 'coordinator' as const };
+
+    for (let attempt = 0; attempt < 25; attempt += 1) {
+      await db.roleAssignment.createMany({ data: role, skipDuplicates: true });
+      await Promise.all([
+        admin.call('PUT', `/api/admin/batches/${batch.id}/coordinators/${coordinator.user.id}`),
+        admin.call('DELETE', `/api/admin/staff/${coordinator.user.id}/roles/coordinator`),
+      ]);
+      const stillCoordinator = await db.roleAssignment.count({ where: role });
+      if (!stillCoordinator) expect(await db.batchCoordinator.count()).toBe(0);
     }
+  }, 60_000);
+
+  test('no longer accepts a separate execution role', async () => {
+    const admin = await signedIn('admin');
+
+    const created = await admin.call('POST', '/api/admin/staff', {
+      email: 'new@mavericks.test',
+      name: 'New Person',
+      role: 'execution',
+    });
+
+    expect(created.statusCode).toBe(400);
+    expect(await db.user.count()).toBe(1);
   });
 
   test('creates a batch once and assigns only coordinators to it', async () => {
     const admin = await signedIn('admin');
     const coordinator = await signedIn('coordinator');
-    const execution = await signedIn('execution');
+    const manager = await signedIn('admin', 'second@mavericks.test');
 
     const batch = (await admin.call('POST', '/api/admin/batches', { code: 'B1', name: 'One' })).json().data;
     const again = await admin.call('POST', '/api/admin/batches', { code: 'B1', name: 'Two' });
     const good = await admin.call('PUT', `/api/admin/batches/${batch.id}/coordinators/${coordinator.user.id}`);
-    const bad = await admin.call('PUT', `/api/admin/batches/${batch.id}/coordinators/${execution.user.id}`);
+    const bad = await admin.call('PUT', `/api/admin/batches/${batch.id}/coordinators/${manager.user.id}`);
 
     expect(again.statusCode).toBe(409);
     expect(good.statusCode).toBe(200);

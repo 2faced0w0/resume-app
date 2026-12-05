@@ -10,7 +10,7 @@ import { useLoad } from '../../ui/use-load.ts';
 const ClerkSignIn = lazy(async () => ({ default: (await import('./clerk-sign-in.tsx')).ClerkSignIn }));
 
 const REASONS: Record<string, string> = {
-  no_access: 'Your account has not been given access. Ask an administrator to add you, then sign in again.',
+  no_access: 'Your account has not been given access. Ask a Training Manager to add you, then sign in again.',
   sign_in_failed: 'Sign-in could not be verified. Please try again.',
   sign_in_unavailable: 'Single sign-on is not available at the moment. Please try again later.',
   too_many_attempts: 'Too many attempts. Please wait and try again.',
@@ -71,7 +71,7 @@ export function StaffSignIn() {
   const reason = code ? (REASONS[code] ?? REASONS.sign_in_failed) : null;
   return (
     <Page title="Staff sign in">
-      <p>Coordinators, the execution team and administrators sign in with single sign-on.</p>
+      <p>Coordinators and Training Managers sign in with single sign-on.</p>
       <ErrorNotice message={refused ?? reason ?? loadError} />
       {data ? <Provider options={data} onToken={onToken} /> : null}
       <p>

@@ -47,13 +47,11 @@ export function can(actor: Actor, action: Action, resource: ResourceRef): boolea
     );
   }
   if (actor.roles.includes('admin') && ADMIN_ACTIONS.has(action)) return true;
-  if (action === 'candidates.view' && actor.roles.includes('execution')) return true;
-  if (action === 'candidates.view' || action === 'candidates.invite') {
-    return (
-      actor.roles.includes('coordinator') &&
-      resource.batchId !== undefined &&
-      actor.batchIds.includes(resource.batchId)
-    );
+  if (!actor.roles.includes('coordinator')) return false;
+  // Coordinators see every batch; they may change only the ones assigned to them.
+  if (action === 'candidates.view') return true;
+  if (action === 'candidates.invite') {
+    return resource.batchId !== undefined && actor.batchIds.includes(resource.batchId);
   }
   return false;
 }

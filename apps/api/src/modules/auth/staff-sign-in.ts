@@ -9,7 +9,7 @@ export interface StaffIdentity {
   email: string;
 }
 
-const NO_ACCESS = 'You do not have access. Ask an administrator to register you and assign a role.';
+const NO_ACCESS = 'You do not have access. Ask a Training Manager to register you and assign a role.';
 
 async function findStaff(db: PrismaClient, identity: StaffIdentity) {
   const include = { roles: true } as const;

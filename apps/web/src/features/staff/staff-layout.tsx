@@ -44,7 +44,7 @@ export function AdminOnly() {
   if (staff?.roles.includes('admin')) return <Outlet />;
   return (
     <Page title="Not available">
-      <p>Only administrators can open this screen.</p>
+      <p>Only Training Managers can open this screen.</p>
     </Page>
   );
 }

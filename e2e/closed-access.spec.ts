@@ -28,6 +28,27 @@ test('a person nobody invited cannot sign in', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Email or password is not correct');
 });
 
+test('a coordinator can look at another batch but cannot invite into it', async ({ browser, db, world }) => {
+  const other = await db.batch.create({ data: { code: `ZZ-${world.batch.code}`, name: 'Another batch' } });
+  const page = await staffPage(browser, db, world.coordinator.id);
+
+  await page.goto('/staff');
+  await expect(page.getByLabel('Batch', { exact: true })).toHaveValue(world.batch.id);
+  await expect(page.getByRole('region', { name: 'Invite one candidate' })).toBeVisible();
+
+  await page.getByLabel('Batch', { exact: true }).selectOption(other.id);
+  await expect(page.getByText('No candidates in this batch yet.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Invite one candidate' })).toHaveCount(0);
+  const session = await (await page.request.get('/api/me')).json();
+  const refused = await page.request.post(`/api/batches/${other.id}/invitations`, {
+    headers: { origin: new URL(page.url()).origin, 'x-csrf-token': session.data.csrfToken },
+    data: { candidateId: world.candidate.id, name: world.candidate.name, email: world.candidate.email },
+  });
+  expect(refused.status()).toBe(403);
+  expect((await refused.json()).error.code).toBe('forbidden');
+  await page.context().close();
+});
+
 test('a coordinator cannot reach administration', async ({ browser, db, world }) => {
   const page = await staffPage(browser, db, world.coordinator.id);
 

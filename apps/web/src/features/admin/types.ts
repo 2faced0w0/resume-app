@@ -1,9 +1,8 @@
 import type { StaffRole } from '@mavericks/shared';
 
 export const ROLE_NAMES: Record<StaffRole, string> = {
-  admin: 'Administrator',
-  coordinator: 'Batch coordinator',
-  execution: 'Execution team',
+  admin: 'Training Manager',
+  coordinator: 'Coordinator',
 };
 
 export interface StaffMember {

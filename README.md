@@ -51,6 +51,14 @@ The browser journeys need the Docker services and Microsoft Edge (set `E2E_BROWS
 
 Tests use a separate `mavericks_test` database in the same local PostgreSQL.
 
+## Roles
+
+| Role | Can do |
+|---|---|
+| Training Manager (`admin` in code and addresses) | Everything: people, batches, consent and NDA text, audit log, and all candidates |
+| Coordinator (this is the execution team) | View candidates in every batch; invite, resend and revoke only in assigned batches |
+| Candidate | Their own account |
+
 ## Rules the code enforces
 
 - A route with no declared access rule is refused.

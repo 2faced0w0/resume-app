@@ -34,7 +34,7 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-async function signIn(role: 'admin' | 'execution') {
+async function signIn(role: 'admin' | 'coordinator') {
   const user = await db.user.create({
     data: { email: `${role}@mavericks.test`, name: role, type: 'staff', roles: { create: { role } } },
   });
@@ -59,11 +59,11 @@ describe('api access', () => {
   });
 
   test('requires sign-in, then the right role', async () => {
-    const execution = await signIn('execution');
+    const coordinator = await signIn('coordinator');
     const admin = await signIn('admin');
 
     expect((await app.inject({ url: '/test/audit' })).statusCode).toBe(401);
-    expect((await app.inject({ url: '/test/audit', cookies: execution.cookies })).statusCode).toBe(403);
+    expect((await app.inject({ url: '/test/audit', cookies: coordinator.cookies })).statusCode).toBe(403);
     expect((await app.inject({ url: '/test/audit', cookies: admin.cookies })).statusCode).toBe(200);
   });
 

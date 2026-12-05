@@ -13,7 +13,7 @@ const config = loadConfig(process.env);
 const db = new PrismaClient({ datasourceUrl: config.databaseUrl });
 try {
   const user = await registerStaff(db, { email, name: nameParts.join(' '), role: 'admin', actorId: null });
-  process.stdout.write(`Admin role assigned to user ${user.id}\n`);
+  process.stdout.write(`Training Manager role assigned to user ${user.id}\n`);
   if (config.mode === 'local') {
     await publishPlaceholders(db);
     process.stdout.write('Consent and NDA are present (placeholders are added only where missing)\n');

@@ -32,15 +32,15 @@ export async function createBatch(db: PrismaClient, actorId: string, input: { co
 }
 
 export async function assignCoordinator(db: PrismaClient, actorId: string, batchId: string, userId: string) {
-  const [batch, role] = await Promise.all([
-    db.batch.findUnique({ where: { id: batchId } }),
-    db.roleAssignment.findUnique({ where: { userId_role: { userId, role: 'coordinator' } } }),
-  ]);
-  if (!batch) throw notFound();
-  if (!role) throw new AppError(409, 'not_a_coordinator', 'Give this person the coordinator role first');
-  const key = { batchId, userId };
-  await db.batchCoordinator.upsert({ where: { batchId_userId: key }, create: key, update: {} });
-  await recordAudit(db, { actorId, action: 'batch.coordinator_assigned', target: `batch:${batchId}:user:${userId}` });
+  // The role is checked and the assignment written together, so that a removal cannot slip between.
+  await guarded(db, async (tx) => {
+    if (!(await tx.batch.findUnique({ where: { id: batchId } }))) throw notFound();
+    const role = await tx.roleAssignment.findUnique({ where: { userId_role: { userId, role: 'coordinator' } } });
+    if (!role) throw new AppError(409, 'not_a_coordinator', 'Give this person the coordinator role first');
+    const key = { batchId, userId };
+    await tx.batchCoordinator.upsert({ where: { batchId_userId: key }, create: key, update: {} });
+    await recordAudit(tx, { actorId, action: 'batch.coordinator_assigned', target: `batch:${batchId}:user:${userId}` });
+  });
 }
 
 export async function removeCoordinator(db: PrismaClient, actorId: string, batchId: string, userId: string) {
@@ -55,7 +55,7 @@ async function assertAnotherAdmin(db: Prisma.TransactionClient, userId: string) 
   const others = await db.roleAssignment.count({
     where: { role: 'admin', userId: { not: userId }, user: { status: 'active' } },
   });
-  if (others === 0) throw new AppError(409, 'last_admin', 'At least one active administrator is required');
+  if (others === 0) throw new AppError(409, 'last_admin', 'At least one active Training Manager is required');
 }
 
 /** Serializable, so two admins cannot remove each other at the same moment. */

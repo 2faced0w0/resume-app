@@ -55,19 +55,17 @@ describe('invitations', () => {
     expect(await db.auditEvent.count({ where: { action: 'invitation.sent' } })).toBe(1);
   });
 
-  test('lists the batches each staff member may see, and none to a candidate', async () => {
+  test('lists every batch to a coordinator, and none to a candidate', async () => {
     const { coordinator, base } = await setup();
-    const execution = await staffCaller(app, db, 'execution');
     await coordinator.call('POST', `${base}/invitations`, person);
     const candidate = await db.user.findFirstOrThrow({ where: { type: 'candidate' } });
     const asCandidate = await callerFor(app, db, candidate.id);
 
-    const own = (await coordinator.call('GET', '/api/batches')).json().data;
-    const all = (await execution.call('GET', '/api/batches')).json().data;
+    const all = (await coordinator.call('GET', '/api/batches')).json().data;
 
-    expect(own.map((batch: { code: string }) => batch.code)).toEqual(['B1']);
     expect(all.map((batch: { code: string }) => batch.code)).toEqual(['B1', 'B2']);
     expect((await asCandidate('GET', '/api/batches')).statusCode).toBe(403);
+    expect((await asCandidate('GET', `${base}/candidates`)).statusCode).toBe(403);
   });
 
   test('refuses a duplicate email or candidate ID', async () => {
@@ -81,15 +79,26 @@ describe('invitations', () => {
     expect(await db.user.count({ where: { type: 'candidate' } })).toBe(1);
   });
 
-  test('lets only the batch coordinator or an admin invite', async () => {
-    const { coordinator, other, base } = await setup();
-    const execution = await staffCaller(app, db, 'execution');
+  test('lets a coordinator view another batch but change nothing in it', async () => {
+    const { coordinator, other } = await setup();
     const admin = await staffCaller(app, db, 'admin');
+    const elsewhere = `/api/batches/${other.id}`;
+    const file = await workbook([['M002', 'Ben', 'ben@mavericks.test']]);
 
-    expect((await coordinator.call('POST', `/api/batches/${other.id}/invitations`, person)).statusCode).toBe(403);
-    expect((await execution.call('POST', `${base}/invitations`, person)).statusCode).toBe(403);
-    expect((await admin.call('POST', `/api/batches/${other.id}/invitations`, person)).statusCode).toBe(200);
-    expect((await execution.call('GET', `/api/batches/${other.id}/candidates`)).json().data).toHaveLength(1);
+    const invited = await admin.call('POST', `${elsewhere}/invitations`, person);
+    const { userId } = invited.json().data;
+    const attempts = await Promise.all([
+      coordinator.call('POST', `${elsewhere}/invitations`, { ...person, candidateId: 'M003', email: 'c@mavericks.test' }),
+      coordinator.call('POST', `${elsewhere}/invitations/preview`, { file }),
+      coordinator.call('POST', `${elsewhere}/invitations/bulk`, { file }),
+      coordinator.call('POST', `${elsewhere}/candidates/${userId}/resend`),
+      coordinator.call('POST', `${elsewhere}/candidates/${userId}/revoke`),
+    ]);
+
+    expect(invited.statusCode).toBe(200);
+    expect(attempts.map((response) => response.statusCode)).toEqual([403, 403, 403, 403, 403]);
+    expect((await coordinator.call('GET', `${elsewhere}/candidates`)).json().data).toHaveLength(1);
+    expect(mail.sent).toHaveLength(1);
   });
 
   test('keeps the candidate and reports a failed delivery', async () => {
@@ -123,6 +132,9 @@ describe('invitations', () => {
     await db.batchCoordinator.create({ data: { batchId: other.id, userId: coordinator.user.id } });
 
     const wrongBatch = await coordinator.call('POST', `/api/batches/${other.id}/candidates/${userId}/resend`);
+    const wrongRevoke = await coordinator.call('POST', `/api/batches/${other.id}/candidates/${userId}/revoke`);
+    expect(wrongRevoke.statusCode).toBe(404);
+    expect(await db.invitation.count({ where: { revokedAt: null } })).toBe(1);
     await db.user.update({ where: { id: userId }, data: { passwordHash: 'set' } });
     const activated = await coordinator.call('POST', `${base}/candidates/${userId}/resend`);
 

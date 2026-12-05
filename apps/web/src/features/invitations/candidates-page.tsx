@@ -37,13 +37,18 @@ function BatchCandidates({ batchId }: { batchId: string }) {
 export function CandidatesPage() {
   const [params, setParams] = useSearchParams();
   const { data: batches, error } = useLoad<Batch[]>('/api/batches');
-  const selected = batches?.find((batch) => batch.id === params.get('batch')) ?? batches?.[0];
+  const assigned = useStaff()?.batchIds ?? [];
+  // Without a choice in the address, open on a batch this person can work in.
+  const selected =
+    batches?.find((batch) => batch.id === params.get('batch')) ??
+    batches?.find((batch) => assigned.includes(batch.id)) ??
+    batches?.[0];
 
   return (
     <Page title="Candidates" wide>
       <ErrorNotice message={error} />
       {batches && !selected ? (
-        <p>No batches are available to you yet. An administrator creates batches and assigns coordinators.</p>
+        <p>No batches are available to you yet. A Training Manager creates batches and assigns coordinators.</p>
       ) : null}
       {selected ? (
         <>

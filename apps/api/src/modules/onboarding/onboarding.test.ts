@@ -96,6 +96,15 @@ describe('onboarding', () => {
     expect(await db.acceptance.count({ where: { decision: 'declined' } })).toBe(2);
   });
 
+  test('tells nobody about a decline who no longer holds the coordinator role', async () => {
+    const { token } = await invited();
+    await db.roleAssignment.deleteMany({ where: { role: 'coordinator' } });
+
+    await post('decision', { token, decision: 'declined', documentIds: [] });
+
+    expect(mail.sent).toHaveLength(1);
+  });
+
   test('refuses expired, revoked, unknown links and a short password', async () => {
     const { token } = await invited();
     await accept(token);

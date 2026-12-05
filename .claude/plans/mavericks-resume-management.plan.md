@@ -89,6 +89,14 @@ Low: more than one live reset token (reproduced); repeat accept or decline write
 
 The low findings above are still open.
 
+## Role Merge (5 December 2026)
+
+The execution team and batch coordinators are one role, `coordinator`; `admin` is shown as "Training Manager". Decided by the project owner: coordinators view candidates in every batch and invite only into assigned batches. Migration `20261205120000_merge_execution_role` converts existing execution assignments, assigns nobody to a batch and records each change in the audit log. This widens what an existing coordinator can read, to every candidate's name, email and status.
+
+Security review (security-reviewer agent): no critical, high or medium findings. Three low findings fixed: the migration now drops batch assignments held without the coordinator role and locks the role tables; assigning a coordinator can no longer race with removing the role; only people who still hold the role are told about a decline. Checks after the fixes: 187 tests and 13 browser journeys pass.
+
+Open: `npm audit` reports 6 moderate findings from a new `glob` advisory under `exceljs`; no dependency changed in this work.
+
 ## Requirements Covered
 
 | PRD item | In this milestone |
@@ -103,7 +111,7 @@ The low findings above are still open.
 
 - No public signup.
 - Click acceptance of consent and NDA is sufficient; Hexaware provides the text.
-- Coordinators, execution team and administrators use SSO.
+- Coordinators and Training Managers use SSO.
 - Candidates sign in with email and password; not through Clerk.
 - Clerk may be used only in local development mode.
 - Email outside local development goes through Outlook.
@@ -141,7 +149,7 @@ The low findings above are still open.
 | Entity | Key fields |
 |---|---|
 | User | email, name, type (staff or candidate), status, password hash (candidates only), identity subject (staff only) |
-| RoleAssignment | user, role (admin, coordinator, execution) |
+| RoleAssignment | user, role (admin = Training Manager, coordinator) |
 | Batch | code, name |
 | BatchCoordinator | batch, user |
 | CandidateEnrolment | user, batch, candidate ID, onboarding state |

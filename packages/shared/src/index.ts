@@ -1,4 +1,5 @@
-export const STAFF_ROLES = ['admin', 'coordinator', 'execution'] as const;
+/** `admin` is shown to people as "Training Manager". */
+export const STAFF_ROLES = ['admin', 'coordinator'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const ONBOARDING_STATES = [

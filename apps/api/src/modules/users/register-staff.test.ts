@@ -21,7 +21,7 @@ describe('registerStaff', () => {
 
   test('adds a second role without duplicating the user', async () => {
     await registerStaff(db, input);
-    await registerStaff(db, { ...input, role: 'execution' });
+    await registerStaff(db, { ...input, role: 'coordinator' });
 
     expect(await db.user.count()).toBe(1);
     expect(await db.roleAssignment.count()).toBe(2);

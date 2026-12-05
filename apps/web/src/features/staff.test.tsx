@@ -51,7 +51,7 @@ describe('staff sign-in', () => {
     fakeApi({ 'GET /api/staff/sign-in/options': options('entra', null) });
     renderAt('/staff/sign-in?error=no_access');
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/ask an administrator/i);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/ask a training manager/i);
   });
 
   test('says what is missing when the Clerk keys are not set', async () => {
@@ -66,7 +66,7 @@ describe('staff sign-in', () => {
       ...candidatePage,
       'GET /api/staff/sign-in/options': options('clerk', 'pk_test_value'),
       'POST /api/staff/sign-in/clerk': () => {
-        api.set('GET /api/me', staff(['execution']));
+        api.set('GET /api/me', staff(['coordinator']));
         return { data: { csrfToken: 'csrf-9' } };
       },
     });
@@ -158,13 +158,31 @@ describe('candidates', () => {
     expect(await heading(/staff sign in/i)).toBeTruthy();
   });
 
-  test('shows the execution team the list without invitation controls', async () => {
-    fakeApi({ ...candidatePage, 'GET /api/me': staff(['execution']) });
+  test('shows a coordinator another batch without invitation controls', async () => {
+    fakeApi({ ...candidatePage, 'GET /api/me': staff(['coordinator'], ['b9']) });
     renderAt('/staff');
     await screen.findByRole('cell', { name: 'asha@mavericks.test' });
 
     expect(screen.queryByRole('button', { name: /invitation/i })).toBeNull();
     expect(screen.queryByLabelText(/candidate id/i)).toBeNull();
+  });
+
+  test('opens on a batch the coordinator is assigned to, not just the first one', async () => {
+    fakeApi({
+      'GET /api/batches': {
+        data: [
+          { id: 'b0', code: 'A0', name: 'Someone else' },
+          { id: 'b1', code: 'B1', name: 'June joiners' },
+        ],
+      },
+      'GET /api/batches/b1/candidates': { data: [asha] },
+      'GET /api/me': staff(['coordinator'], ['b1']),
+    });
+    renderAt('/staff');
+    await screen.findByRole('cell', { name: 'asha@mavericks.test' });
+
+    expect((screen.getByLabelText(/^batch$/i) as HTMLSelectElement).value).toBe('b1');
+    expect(screen.getByLabelText(/candidate id/i)).toBeTruthy();
   });
 
   test('previews a spreadsheet and sends only after confirmation', async () => {
@@ -196,11 +214,25 @@ describe('administration', () => {
     data: [{ id: 's1', name: 'Co Ord', email: 'co@mavericks.test', status: 'active', roles: ['coordinator'] }],
   };
 
-  test('is refused to staff who are not administrators', async () => {
+  test('is refused to staff who are not Training Managers', async () => {
     fakeApi({ 'GET /api/me': staff(['coordinator']) });
     renderAt('/staff/admin/audit');
 
     expect(await heading(/not available/i)).toBeTruthy();
+    expect(screen.getByText('Only Training Managers can open this screen.')).toBeTruthy();
+  });
+
+  test('offers exactly the two staff roles', async () => {
+    fakeApi({ 'GET /api/me': staff(['admin']), 'GET /api/admin/staff': people });
+    renderAt('/staff/admin/people');
+    await screen.findByRole('cell', { name: 'co@mavericks.test' });
+
+    const role = screen.getByLabelText(/^role/i);
+
+    expect(within(role).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Training Manager',
+      'Coordinator',
+    ]);
   });
 
   test('adds a staff member and disables one after confirmation', async () => {
@@ -216,7 +248,7 @@ describe('administration', () => {
 
     await type(/work email/i, 'new@mavericks.test');
     await type(/full name/i, 'New Person');
-    await userEvent.selectOptions(screen.getByLabelText(/^role/i), 'execution');
+    await userEvent.selectOptions(screen.getByLabelText(/^role/i), 'admin');
     await press(/add person/i);
     await press(/disable co ord/i);
     await press(/yes, disable/i);
@@ -224,7 +256,7 @@ describe('administration', () => {
     expect(api.sent('POST', '/api/admin/staff')[0]?.body).toEqual({
       email: 'new@mavericks.test',
       name: 'New Person',
-      role: 'execution',
+      role: 'admin',
     });
     expect(api.sent('POST', '/api/admin/users/s1/disable')).toHaveLength(1);
   });

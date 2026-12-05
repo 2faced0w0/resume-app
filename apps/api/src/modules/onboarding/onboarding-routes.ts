@@ -44,7 +44,7 @@ async function requireDocuments(db: PrismaClient) {
 
 async function notifyDecline({ db, mailer }: InvitationDeps, batchId: string, candidateName: string) {
   const coordinators = await db.batchCoordinator.findMany({
-    where: { batchId, user: { status: 'active' } },
+    where: { batchId, user: { status: 'active', roles: { some: { role: 'coordinator' } } } },
     include: { user: true },
   });
   // A mail failure must not undo the candidate's decision, which is already recorded and listed.

@@ -43,7 +43,7 @@ describe('signInStaff', () => {
   });
 
   test('refuses an unknown account, creates nothing and records the refusal', async () => {
-    await expect(signInStaff(db, identity)).rejects.toThrow(/administrator/i);
+    await expect(signInStaff(db, identity)).rejects.toThrow(/training manager/i);
 
     expect(await db.user.count()).toBe(0);
     expect(await db.auditEvent.count({ where: { action: 'staff.sign_in_refused' } })).toBe(1);
