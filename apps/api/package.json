@@ -1,0 +1,26 @@
+{
+  "name": "@mavericks/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "tsx watch --env-file=../../.env src/server.ts",
+    "db:migrate": "node --env-file=../../.env ../../node_modules/prisma/build/index.js migrate deploy",
+    "db:seed-admin": "tsx --env-file=../../.env src/cli/seed-admin.ts"
+  },
+  "dependencies": {
+    "@clerk/backend": "^3.36.0",
+    "@fastify/cookie": "^11.1.5",
+    "@mavericks/shared": "^0.1.0",
+    "@prisma/client": "^6.19.3",
+    "argon2": "^0.45.2",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.12.8",
+    "jszip": "^3.10.2",
+    "nodemailer": "^10.6.3",
+    "openid-client": "^6.9.1",
+    "prisma": "^6.19.3",
+    "zod": "^4.6.7"
+  }
+}

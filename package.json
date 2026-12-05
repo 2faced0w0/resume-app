@@ -1,0 +1,44 @@
+{
+  "name": "mavericks-resume",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
+    "test:e2e": "playwright test",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "db:migrate": "npm run db:migrate --workspace @mavericks/api",
+    "db:seed-admin": "npm run db:seed-admin --workspace @mavericks/api --",
+    "dev:api": "npm run dev --workspace @mavericks/api",
+    "dev:web": "npm run dev --workspace @mavericks/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "jose": "^6.2.19",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.2",
+    "effect": "^3.22.6",
+    "exceljs": {
+      "uuid": "^11.1.1"
+    },
+    "@stablelib/ed25519": "^2.1.1"
+  }
+}

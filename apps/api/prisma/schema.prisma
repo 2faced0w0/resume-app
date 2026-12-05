@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserType {
+  staff
+  candidate
+}
+
+enum UserStatus {
+  active
+  disabled
+}
+
+enum Role {
+  admin
+  coordinator
+  execution
+}
+
+enum OnboardingState {
+  invited
+  consented
+  declined
+  expired
+  activated
+  profile_in_progress
+  ready
+  stale
+  disabled
+}
+
+enum DocumentKind {
+  consent
+  nda
+}
+
+enum Decision {
+  accepted
+  declined
+}
+
+enum DeliveryStatus {
+  pending
+  sent
+  failed
+}
+
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String     @unique
+  name            String
+  type            UserType
+  status          UserStatus @default(active)
+  passwordHash    String?
+  identitySubject String?    @unique
+  createdAt       DateTime   @default(now())
+
+  roles       RoleAssignment[]
+  coordinates BatchCoordinator[]
+  enrolment   CandidateEnrolment?
+  invitations Invitation[]
+  acceptances Acceptance[]
+  sessions    Session[]
+  resetTokens PasswordResetToken[]
+}
+
+model RoleAssignment {
+  userId String @db.Uuid
+  role   Role
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+}
+
+model Batch {
+  id           String               @id @default(uuid()) @db.Uuid
+  code         String               @unique
+  name         String
+  coordinators BatchCoordinator[]
+  enrolments   CandidateEnrolment[]
+}
+
+model BatchCoordinator {
+  batchId String @db.Uuid
+  userId  String @db.Uuid
+  batch   Batch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([batchId, userId])
+}
+
+model CandidateEnrolment {
+  userId      String          @id @db.Uuid
+  batchId     String          @db.Uuid
+  candidateId String          @unique
+  state       OnboardingState @default(invited)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batch       Batch           @relation(fields: [batchId], references: [id])
+}
+
+model Invitation {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @db.Uuid
+  tokenHash      String         @unique
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  revokedAt      DateTime?
+  deliveryStatus DeliveryStatus @default(pending)
+  createdAt      DateTime       @default(now())
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LegalDocument {
+  id          String       @id @default(uuid()) @db.Uuid
+  kind        DocumentKind
+  version     Int
+  body        String
+  publishedAt DateTime     @default(now())
+  acceptances Acceptance[]
+
+  @@unique([kind, version])
+}
+
+model Acceptance {
+  id         String        @id @default(uuid()) @db.Uuid
+  userId     String        @db.Uuid
+  documentId String        @db.Uuid
+  decision   Decision
+  decidedAt  DateTime      @default(now())
+  user       User          @relation(fields: [userId], references: [id])
+  document   LegalDocument @relation(fields: [documentId], references: [id])
+}
+
+model Session {
+  tokenHash  String   @id
+  userId     String   @db.Uuid
+  csrfToken  String
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  tokenHash  String    @id
+  userId     String    @db.Uuid
+  expiresAt  DateTime
+  consumedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditEvent {
+  id      BigInt   @id @default(autoincrement())
+  actorId String?  @db.Uuid
+  action  String
+  target  String
+  at      DateTime @default(now())
+
+  @@index([at])
+}
