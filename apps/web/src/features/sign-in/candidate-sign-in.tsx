@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { api, setCsrfToken } from '../../api/client.ts';
 import { useSession } from '../../session/session.tsx';
-import { ErrorNotice, Field, useAction } from '../../ui/forms.tsx';
+import { busy, ErrorNotice, Field, useAction } from '../../ui/forms.tsx';
 import { Page } from '../../ui/page.tsx';
 
 export function CandidateSignIn() {
@@ -47,7 +47,7 @@ export function CandidateSignIn() {
           onChange={(event) => setPassword(event.target.value)}
         />
         <ErrorNotice message={error} />
-        <button type="submit" disabled={pending}>
+        <button type="submit" {...busy(pending)}>
           Sign in
         </button>
       </form>

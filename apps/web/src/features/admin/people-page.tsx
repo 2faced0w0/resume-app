@@ -2,7 +2,7 @@ import { STAFF_ROLES, type StaffRole } from '@mavericks/shared';
 import { useState } from 'react';
 import { api } from '../../api/client.ts';
 import { DataTable } from '../../ui/data-table.tsx';
-import { ConfirmButton, ErrorNotice, Field, useAction } from '../../ui/forms.tsx';
+import { busy, ConfirmButton, ErrorNotice, Field, useAction } from '../../ui/forms.tsx';
 import { Page } from '../../ui/page.tsx';
 import { StatusChip } from '../../ui/status-chip.tsx';
 import { useLoad } from '../../ui/use-load.ts';
@@ -51,7 +51,7 @@ function AddPerson({ pending, perform }: { pending: boolean; perform: Perform })
             ))}
           </select>
         </div>
-        <button type="submit" disabled={pending}>
+        <button type="submit" {...busy(pending)}>
           Add person
         </button>
       </form>
@@ -93,7 +93,7 @@ function AccessButton({ person, pending, perform }: PersonProps) {
     perform(() => api(`/api/admin/users/${person.id}/${verb}`, { method: 'POST' }));
   if (person.status !== 'active') {
     return (
-      <button type="button" className="secondary" disabled={pending} onClick={() => access('enable')}>
+      <button type="button" className="secondary" {...busy(pending)} onClick={() => access('enable')}>
         Enable<span className="visually-hidden"> {person.name}</span>
       </button>
     );

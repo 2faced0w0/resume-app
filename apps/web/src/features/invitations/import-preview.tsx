@@ -1,4 +1,5 @@
 import { DataTable } from '../../ui/data-table.tsx';
+import { busy } from '../../ui/forms.tsx';
 
 export interface ImportRow {
   row: number;
@@ -29,7 +30,7 @@ export function ImportPreview({ rows, pending, onSend }: Props) {
         }))}
         rowHeader
       />
-      <button type="button" disabled={pending || valid === 0} onClick={onSend}>
+      <button type="button" disabled={valid === 0} {...busy(pending)} onClick={onSend}>
         Send {valid} {valid === 1 ? 'invitation' : 'invitations'}
       </button>
     </>

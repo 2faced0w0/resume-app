@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../api/client.ts';
-import { ErrorNotice, Field, Notice, useAction } from '../../ui/forms.tsx';
+import { busy, ErrorNotice, Field, Notice, useAction } from '../../ui/forms.tsx';
 import { ImportPreview, type ImportRow } from './import-preview.tsx';
 
 const MAX_FILE_BYTES = 512 * 1024;
@@ -49,7 +49,7 @@ export function InviteForm({ batchId, onInvited }: Props) {
         <Field label="Email" type="email" {...bind('email')} />
         <ErrorNotice message={error} />
         {sentTo ? <Notice kind="info">Invitation sent to {sentTo}.</Notice> : null}
-        <button type="submit" disabled={pending}>
+        <button type="submit" {...busy(pending)}>
           Send invitation
         </button>
       </form>
@@ -115,7 +115,7 @@ export function ImportForm({ batchId, onInvited }: Props) {
         </p>
       </div>
       <ErrorNotice message={error} />
-      {pending ? <p>Working…</p> : null}
+      {pending ? <p role="status">Working…</p> : null}
       {summary ? <Notice kind="info">{summary}</Notice> : null}
       {upload ? <ImportPreview rows={upload.rows} pending={pending} onSend={send} /> : null}
     </section>

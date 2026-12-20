@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { busy } from './forms.tsx';
 
 export interface LegalText {
   id: string;
@@ -51,7 +52,8 @@ export function DocumentAcceptance({ documents, pending, onAccept, children }: P
       <div className="actions">
         <button
           type="button"
-          disabled={!agreed || pending}
+          disabled={!agreed}
+          {...busy(pending)}
           onClick={() => onAccept(documents.map((document) => document.id))}
         >
           Accept NDA & Continue

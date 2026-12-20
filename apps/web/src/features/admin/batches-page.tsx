@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../api/client.ts';
-import { ErrorNotice, Field, useAction } from '../../ui/forms.tsx';
+import { busy, ErrorNotice, Field, useAction } from '../../ui/forms.tsx';
 import { Page } from '../../ui/page.tsx';
 import { useLoad } from '../../ui/use-load.ts';
 import type { StaffMember } from './types.ts';
@@ -40,7 +40,7 @@ function BatchSection({ batch, staff, pending, perform }: CardProps) {
             <button
               type="button"
               className="secondary"
-              disabled={pending}
+              {...busy(pending)}
               onClick={() => perform(() => api(path(userId), { method: 'DELETE' }))}
             >
               Remove<span className="visually-hidden"> {nameOf(userId)}</span>
@@ -66,7 +66,7 @@ function BatchSection({ batch, staff, pending, perform }: CardProps) {
             </option>
           ))}
         </select>
-        <button type="submit" disabled={pending}>
+        <button type="submit" {...busy(pending)}>
           Assign
         </button>
       </form>
@@ -102,7 +102,7 @@ function CreateBatch({ pending, perform }: { pending: boolean; perform: Perform 
           value={values.name}
           onChange={(event) => setValues({ ...values, name: event.target.value })}
         />
-        <button type="submit" disabled={pending}>
+        <button type="submit" {...busy(pending)}>
           Create batch
         </button>
       </form>

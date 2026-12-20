@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.ts';
 import { useSession } from '../../session/session.tsx';
-import { ErrorNotice, Field, Notice, useAction } from '../../ui/forms.tsx';
+import { busy, ErrorNotice, Field, Notice, useAction } from '../../ui/forms.tsx';
 import { NewPasswordForm } from '../../ui/new-password.tsx';
 import { Page } from '../../ui/page.tsx';
 import { useLinkToken } from '../../ui/use-link-token.ts';
@@ -43,7 +43,7 @@ export function ForgotPassword() {
           onChange={(event) => setEmail(event.target.value)}
         />
         <ErrorNotice message={error} />
-        <button type="submit" disabled={pending}>
+        <button type="submit" {...busy(pending)}>
           Send reset link
         </button>
       </form>

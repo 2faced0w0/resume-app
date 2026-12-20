@@ -64,13 +64,13 @@ button,
     opacity var(--fast) var(--ease);
 }
 
-button:hover:not(:disabled),
+button:hover:not(:disabled):not([aria-disabled='true']),
 .button:hover {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
 }
 
-button:active:not(:disabled),
+button:active:not(:disabled):not([aria-disabled='true']),
 .button:active {
   transform: scale(0.97);
 }
@@ -81,7 +81,7 @@ button.secondary {
   color: var(--ink);
 }
 
-button.secondary:hover:not(:disabled) {
+button.secondary:hover:not(:disabled):not([aria-disabled='true']) {
   border-color: var(--ink);
   background: var(--surface-sunk);
 }
@@ -92,12 +92,13 @@ button.danger {
   color: var(--on-danger);
 }
 
-button.danger:hover:not(:disabled) {
+button.danger:hover:not(:disabled):not([aria-disabled='true']) {
   border-color: var(--ink);
   background: var(--danger);
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
 }

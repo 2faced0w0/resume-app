@@ -2,7 +2,7 @@ import type { OnboardingState } from '@mavericks/shared';
 import { useState } from 'react';
 import { api } from '../../api/client.ts';
 import { DataTable } from '../../ui/data-table.tsx';
-import { ConfirmButton, ErrorNotice, Notice, useAction } from '../../ui/forms.tsx';
+import { busy, ConfirmButton, ErrorNotice, Notice, useAction } from '../../ui/forms.tsx';
 import { StatusChip, type Tone } from '../../ui/status-chip.tsx';
 
 export interface Candidate {
@@ -89,7 +89,7 @@ function RowActions({ candidate, actions, canInvite, canDisable }: { candidate: 
   return (
     <div className="row-actions">
       {canInvite && waiting ? (
-        <button type="button" className="secondary" disabled={pending} onClick={() => actions.resend(candidate)}>
+        <button type="button" className="secondary" {...busy(pending)} onClick={() => actions.resend(candidate)}>
           Resend<span className="visually-hidden"> invitation to {candidate.name}</span>
         </button>
       ) : null}
@@ -120,7 +120,7 @@ function RowActions({ candidate, actions, canInvite, canDisable }: { candidate: 
         />
       ) : null}
       {canDisable && candidate.state === 'disabled' ? (
-        <button type="button" className="secondary" disabled={pending} onClick={() => actions.setAccess(candidate, 'enable')}>
+        <button type="button" className="secondary" {...busy(pending)} onClick={() => actions.setAccess(candidate, 'enable')}>
           Enable<span className="visually-hidden"> {candidate.name}</span>
         </button>
       ) : null}
