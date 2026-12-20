@@ -1,5 +1,7 @@
 import { ClerkProvider, SignIn, useAuth, useClerk } from '@clerk/react';
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../../theme/theme.tsx';
+import { clerkAppearance } from './clerk-appearance.ts';
 
 type OnToken = (token: string) => Promise<void>;
 
@@ -26,8 +28,9 @@ function Exchange({ onToken }: { onToken: OnToken }) {
 
 /** Local development only: the API refuses Clerk in any other mode. */
 export function ClerkSignIn({ publishableKey, onToken }: { publishableKey: string; onToken: OnToken }) {
+  const { theme } = useTheme();
   return (
-    <ClerkProvider publishableKey={publishableKey}>
+    <ClerkProvider publishableKey={publishableKey} appearance={clerkAppearance(theme)}>
       <Exchange onToken={onToken} />
     </ClerkProvider>
   );

@@ -23,7 +23,7 @@ function PublishForm({ onPublished }: { onPublished: () => void }) {
   };
 
   return (
-    <section aria-labelledby="publish">
+    <section className="add-bar stacked glass" aria-labelledby="publish">
       <h2 id="publish">Publish new wording</h2>
       <div className="field">
         <label htmlFor="kind">Document</label>
@@ -52,11 +52,11 @@ function PublishForm({ onPublished }: { onPublished: () => void }) {
 export function DocumentsPage() {
   const { data, error, reload } = useLoad<LegalText[]>('/api/admin/legal-documents');
   return (
-    <Page title="Documents" wide>
+    <Page title="Documents">
       <ErrorNotice message={error} />
       {data?.length === 0 ? <p>Nothing is published yet. Candidates cannot onboard until both documents are.</p> : null}
       {data?.map((document) => (
-        <section key={document.id} aria-labelledby={`current-${document.id}`}>
+        <section key={document.id} className="panel" aria-labelledby={`current-${document.id}`}>
           <h2 id={`current-${document.id}`}>
             {DOCUMENT_NAMES[document.kind]} <span className="hint">current version {document.version}</span>
           </h2>

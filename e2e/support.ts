@@ -8,6 +8,7 @@ import { createSession } from '../apps/api/src/platform/sessions.ts';
 import { E2E_DATABASE_URL, MAILPIT_URL, WEB_ORIGIN } from './environment.ts';
 
 export interface World {
+  admin: { id: string };
   batch: { id: string; code: string };
   coordinator: { id: string; email: string };
   candidate: { id: string; name: string; email: string; password: string };
@@ -33,6 +34,7 @@ async function createWorld(db: PrismaClient): Promise<World> {
   const batch = await createBatch(db, admin.id, { code: `E2E-${key}`, name: 'Journey batch' });
   await assignCoordinator(db, admin.id, batch.id, coordinator.id);
   return {
+    admin,
     batch,
     coordinator,
     candidate: {
@@ -115,8 +117,9 @@ export async function inviteThroughScreen(browser: Browser, db: PrismaClient, wo
 
 export async function acceptAndSetPassword(page: Page, link: string, password: string): Promise<void> {
   await page.goto(link);
-  await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Accept and continue' }).click();
+  await page.getByRole('checkbox', { name: /Personal Information Consent Notice/ }).check();
+  await page.getByRole('checkbox', { name: /Non-Disclosure and Confidentiality Agreement/ }).check();
+  await page.getByRole('button', { name: 'Accept NDA & Continue' }).click();
   await page.getByLabel('New password').fill(password);
   await page.getByLabel('Repeat the password').fill(password);
   await page.getByRole('button', { name: 'Save password' }).click();

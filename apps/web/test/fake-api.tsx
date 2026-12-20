@@ -62,4 +62,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   setCsrfToken(null);
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });

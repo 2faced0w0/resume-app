@@ -1,0 +1,65 @@
+/* Last, so a person's system preferences win over every view. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  [data-view='candidate'] .page,
+  [data-view='staff-sign-in'] .page,
+  [data-view='workbench'] .bar {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+
+  .shell[data-view='candidate']::before,
+  .shell[data-view='candidate']::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .shell::before,
+  .shell::after {
+    display: none;
+  }
+
+  .segments button[aria-pressed='true'],
+  .segments button[aria-pressed='true']:hover,
+  .tabs a.active,
+  .rail a.active,
+  .track span.reached {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+
+  /* These keep their own colours above, so their focus ring must name a system colour. */
+  .shell .segments button:focus-visible,
+  .shell .tabs a.active:focus-visible,
+  .shell .rail a.active:focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .chip {
+    border: 1px solid CanvasText;
+  }
+
+  .chip-ok::before,
+  .chip-bad::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border-color: CanvasText;
+  }
+
+  [data-view='control'] .page {
+    background-image: none;
+  }
+}

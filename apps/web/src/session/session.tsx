@@ -1,6 +1,7 @@
 import type { OnboardingState, StaffRole } from '@mavericks/shared';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { api, ApiError, onSessionEnded, setCsrfToken } from '../api/client.ts';
+import { Masthead } from '../ui/masthead.tsx';
 
 export type Me = { userId: string; csrfToken: string } & (
   | { type: 'staff'; roles: StaffRole[]; batchIds: string[] }
@@ -57,15 +58,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
 
-  if (state.status === 'loading') return <p role="status">Loading…</p>;
+  if (state.status === 'loading') {
+    return (
+      <>
+        <Masthead />
+        <p role="status">Loading…</p>
+      </>
+    );
+  }
   if (state.status === 'failed') {
     return (
-      <main id="main" className="page">
-        <p role="alert">{state.message}</p>
-        <button type="button" onClick={() => void refresh()}>
-          Try again
-        </button>
-      </main>
+      <>
+        <Masthead />
+        <main id="main" className="page" tabIndex={-1}>
+          <p role="alert" className="notice notice-error">
+            {state.message}
+          </p>
+          <button type="button" onClick={() => void refresh()}>
+            Try again
+          </button>
+        </main>
+      </>
     );
   }
   return <SessionContext value={{ me: state.me, refresh, signOut }}>{children}</SessionContext>;

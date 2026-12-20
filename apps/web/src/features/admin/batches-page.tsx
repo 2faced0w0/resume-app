@@ -29,7 +29,7 @@ function BatchSection({ batch, staff, pending, perform }: CardProps) {
   const nameOf = (userId: string) => staff.find((person) => person.id === userId)?.name ?? 'Unknown person';
 
   return (
-    <section className="card" aria-labelledby={`batch-${batch.id}`}>
+    <section className="panel" aria-labelledby={`batch-${batch.id}`}>
       <h2 id={`batch-${batch.id}`}>
         {batch.code} · {batch.name}
       </h2>
@@ -77,7 +77,7 @@ function BatchSection({ batch, staff, pending, perform }: CardProps) {
 function CreateBatch({ pending, perform }: { pending: boolean; perform: Perform }) {
   const [values, setValues] = useState({ code: '', name: '' });
   return (
-    <section aria-labelledby="new-batch">
+    <section className="add-bar glass" aria-labelledby="new-batch">
       <h2 id="new-batch">New batch</h2>
       <form
         onSubmit={(event) => {
@@ -121,7 +121,7 @@ export function BatchesPage() {
     });
 
   return (
-    <Page title="Batches" wide>
+    <Page title="Batches">
       <ErrorNotice message={error ?? batches.error ?? staff.error} />
       {batches.data && staff.data
         ? batches.data.map((batch) => (

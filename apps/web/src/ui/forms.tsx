@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type InputHTMLAttributes, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -53,7 +53,7 @@ export function useAction() {
 }
 
 interface ConfirmProps {
-  label: string;
+  label: ReactNode;
   question: string;
   confirmLabel: string;
   disabled?: boolean;
@@ -65,14 +65,33 @@ export function ConfirmButton({ label, question, confirmLabel, disabled = false,
   const [asking, setAsking] = useState(false);
   const confirm = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const wasAsking = useRef(false);
+  const owesFocus = useRef(false);
+  /** Where focus waits while a confirmed action runs, and stays if the action takes the button away. */
+  const waitingPlace = useRef<HTMLElement | null>(null);
 
   // Focus follows the buttons as they replace each other, so keyboard users never lose their place.
   useEffect(() => {
-    if (asking) confirm.current?.focus();
-    else if (wasAsking.current) trigger.current?.focus();
-    wasAsking.current = asking;
-  }, [asking]);
+    if (asking) {
+      owesFocus.current = true;
+      confirm.current?.focus();
+      return;
+    }
+    // A button that is still disabled cannot take focus yet.
+    if (!owesFocus.current || disabled) return;
+    owesFocus.current = false;
+    // Someone who has moved on in the meantime is left where they are.
+    if (document.activeElement === document.body || document.activeElement === waitingPlace.current) {
+      trigger.current?.focus();
+    }
+  }, [asking, disabled]);
+
+  // The reloaded list may drop this button after focus has returned to it. A layout effect runs while it is still there.
+  useLayoutEffect(
+    () => () => {
+      if (trigger.current && trigger.current === document.activeElement) waitingPlace.current?.focus();
+    },
+    [],
+  );
 
   if (!asking) {
     return (
@@ -89,14 +108,23 @@ export function ConfirmButton({ label, question, confirmLabel, disabled = false,
         ref={confirm}
         className="danger"
         disabled={disabled}
-        onClick={() => {
+        onClick={(event) => {
+          waitingPlace.current = event.currentTarget.closest<HTMLElement>('[role="region"], main');
+          waitingPlace.current?.focus({ preventScroll: true });
           setAsking(false);
           onConfirm();
         }}
       >
         {confirmLabel}
       </button>
-      <button type="button" className="secondary" onClick={() => setAsking(false)}>
+      <button
+        type="button"
+        className="secondary"
+        onClick={() => {
+          waitingPlace.current = null;
+          setAsking(false);
+        }}
+      >
         Cancel
       </button>
     </span>

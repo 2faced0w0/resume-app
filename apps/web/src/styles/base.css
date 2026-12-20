@@ -1,0 +1,99 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+h1 {
+  margin: 0 0 var(--s5);
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* The heading and the page receive focus from the application; they are not controls, so they draw no ring. */
+main:focus,
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  margin: 0 0 var(--s3);
+  font-size: 1.1rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0 0 var(--s4);
+  text-wrap: pretty;
+}
+
+a {
+  display: inline-block;
+  min-height: 1.5rem;
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: var(--s4);
+  top: var(--s4);
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Solid unless a view turns it into glass, so unsupported browsers always get a readable surface. */
+.glass {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .glass {
+    border-color: var(--glass-edge);
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur)) saturate(1.3);
+  }
+}

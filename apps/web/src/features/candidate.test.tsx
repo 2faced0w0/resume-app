@@ -20,6 +20,16 @@ const candidate = (accepted: boolean) => ({
 const heading = (name: RegExp) => screen.findByRole('heading', { level: 1, name });
 const type = (label: RegExp, value: string) => userEvent.type(screen.getByLabelText(label), value);
 const press = (name: RegExp) => userEvent.click(screen.getByRole('button', { name }));
+const consentBox = () =>
+  screen.getByRole('checkbox', {
+    name: 'I have read and understood the Personal Information Consent Notice and agree to the collection and use of my information for the Maverick Learning Portal and associated training programme.',
+  });
+const ndaBox = () =>
+  screen.getByRole('checkbox', { name: 'I have read and agree to the Non-Disclosure and Confidentiality Agreement.' });
+async function tickBoth() {
+  await userEvent.click(consentBox());
+  await userEvent.click(ndaBox());
+}
 
 async function fillSignIn() {
   await heading(/candidate sign in/i);
@@ -84,8 +94,8 @@ describe('candidate sign-in', () => {
     renderAt('/');
 
     expect(await screen.findByText('NDA wording')).toBeTruthy();
-    await userEvent.click(screen.getByRole('checkbox', { name: /i have read and accept/i }));
-    await press(/accept and continue/i);
+    await tickBoth();
+    await press(/^accept nda & continue$/i);
 
     expect(await heading(/welcome/i)).toBeTruthy();
     expect(api.sent('POST', '/api/candidate/documents/accept')[0]?.body).toEqual({ documentIds: ['d1', 'd2'] });
@@ -142,10 +152,15 @@ describe('onboarding', () => {
     renderAt('/onboarding#token=invite-token');
     await screen.findByText('Consent wording');
     expect(await accessibilityViolations()).toEqual([]);
-    const accept = screen.getByRole<HTMLButtonElement>('button', { name: /accept and continue/i });
+    const accept = screen.getByRole<HTMLButtonElement>('button', { name: /^accept nda & continue$/i });
     expect(accept.disabled).toBe(true);
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /i have read and accept/i }));
+    await userEvent.click(consentBox());
+    expect(accept.disabled).toBe(true);
+    await userEvent.click(consentBox());
+    await userEvent.click(ndaBox());
+    expect(accept.disabled).toBe(true);
+    await userEvent.click(consentBox());
     await userEvent.click(accept);
     await heading(/set your password/i);
     await type(/^new password/i, 'a long enough passphrase');

@@ -4,12 +4,13 @@ const PRODUCT = 'Mavericks Resume Management';
 
 interface Props {
   title: string;
-  wide?: boolean;
+  /** Shown over the heading. */
+  above?: ReactNode;
   children: ReactNode;
 }
 
 /** Moving focus to the heading tells keyboard and screen-reader users that the screen changed. */
-export function Page({ title, wide = false, children }: Props) {
+export function Page({ title, above, children }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -18,7 +19,8 @@ export function Page({ title, wide = false, children }: Props) {
   }, [title]);
 
   return (
-    <main id="main" className={wide ? 'page page-wide' : 'page'}>
+    <main id="main" className="page" tabIndex={-1}>
+      {above}
       <h1 ref={heading} tabIndex={-1}>
         {title}
       </h1>

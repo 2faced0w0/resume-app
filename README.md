@@ -51,6 +51,10 @@ The browser journeys need the Docker services and Microsoft Edge (set `E2E_BROWS
 
 Tests use a separate `mavericks_test` database in the same local PostgreSQL.
 
+## Design
+
+The views, colour tokens, themes and surface rules of the web app are described in [apps/web/DESIGN.md](apps/web/DESIGN.md).
+
 ## Roles
 
 | Role | Can do |

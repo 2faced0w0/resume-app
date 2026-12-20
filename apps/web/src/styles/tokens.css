@@ -1,0 +1,83 @@
+/* The only place colour, type, space, radius, blur, elevation and motion values are written. */
+:root {
+  color-scheme: light;
+  --bg: #f3f2fb;
+  --bg-a: #e3e8ff;
+  --bg-b: #efe4ff;
+  --ink: #14122b;
+  --ink-soft: #45416b;
+  --accent: #392ad2;
+  --accent-hover: #2a1da8;
+  --on-accent: #ffffff;
+  --surface: #ffffff;
+  --surface-sunk: #f6f5fd;
+  --glass: rgb(255 255 255 / 0.74);
+  --glass-edge: rgb(255 255 255 / 0.95);
+  --line: #dcd9f0;
+  --control-line: #6f6a98;
+  --focus: #392ad2;
+  --danger: #9d1c24;
+  --on-danger: #ffffff;
+  --rail: #1d1768;
+  --rail-ink: #ffffff;
+  --rail-ink-soft: #cdc9f5;
+  --rail-mark: #1d1768;
+  --ok-bg: #dcf3e6;
+  --ok-ink: #0d5132;
+  --info-bg: #e6e8ff;
+  --info-ink: #2a1da8;
+  --warn-bg: #fdefd2;
+  --warn-ink: #6b4300;
+  --bad-bg: #fde4e8;
+  --bad-ink: #8c1226;
+  --shadow: 0 1px 2px rgb(20 18 43 / 0.06), 0 16px 40px -16px rgb(57 42 210 / 0.22);
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 22px;
+  --blur: 18px;
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --gutter: clamp(1rem, 3vw, 2rem);
+  --font: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --fast: 140ms;
+  --normal: 240ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0c22;
+  --bg-a: #1a1752;
+  --bg-b: #241447;
+  --ink: #f3f2ff;
+  --ink-soft: #c2bee6;
+  --accent: #9286ff;
+  --accent-hover: #aca3ff;
+  --on-accent: #0d0c22;
+  --surface: #17153a;
+  --surface-sunk: #100f2d;
+  --glass: rgb(29 26 74 / 0.72);
+  --glass-edge: rgb(146 134 255 / 0.28);
+  --line: #322e68;
+  --control-line: #8781c0;
+  --focus: #b8b0ff;
+  --danger: #ffa3b1;
+  --on-danger: #2b0710;
+  --rail: #17134d;
+  --rail-mark: #9286ff;
+  --ok-bg: #123a2a;
+  --ok-ink: #a6ecc8;
+  --info-bg: #262268;
+  --info-ink: #d3ceff;
+  --warn-bg: #402f0c;
+  --warn-ink: #ffdc9a;
+  --bad-bg: #47182a;
+  --bad-ink: #ffc2cd;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 44px -18px rgb(0 0 0 / 0.75);
+}

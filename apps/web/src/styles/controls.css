@@ -1,0 +1,238 @@
+/* Form fields, buttons, notices, chips and legal text. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  margin-bottom: var(--s4);
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.field .hint {
+  margin: 0;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 0.98rem var(--font);
+}
+
+textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+
+input[type='file'] {
+  font-size: 0.86rem;
+}
+
+input[type='checkbox'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--s2) var(--s5);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-m);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 0.95rem var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--fast) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+button:active:not(:disabled),
+.button:active {
+  transform: scale(0.97);
+}
+
+button.secondary {
+  border-color: var(--control-line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button.secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--surface-sunk);
+}
+
+button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--danger);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.actions,
+.row-actions,
+.confirm,
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.row-actions button {
+  min-height: 2rem;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--radius-s);
+  font-size: 0.82rem;
+}
+
+.notice {
+  margin: 0 0 var(--s4);
+  padding: var(--s3) var(--s4);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-s);
+  font-weight: 650;
+}
+
+.notice-error {
+  border-left-width: 6px;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.notice-info {
+  border-left-width: 6px;
+  border-left-style: double;
+  background: var(--info-bg);
+  color: var(--info-ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* On narrow screens long statuses wrap instead of forcing the table sideways. */
+@media (max-width: 40rem) {
+  .chip {
+    white-space: normal;
+  }
+}
+
+/* The shape repeats what the colour says. */
+.chip::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid currentcolor;
+}
+
+.chip-info {
+  background: var(--info-bg);
+  color: var(--info-ink);
+}
+
+.chip-info::before {
+  border-radius: 50%;
+}
+
+.chip-ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.chip-ok::before {
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.chip-warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.chip-warn::before {
+  transform: rotate(45deg);
+}
+
+.chip-bad {
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.chip-bad::before {
+  background: currentcolor;
+}
+
+.legal {
+  max-height: 14rem;
+  overflow: auto;
+  margin-bottom: var(--s3);
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.check {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  margin-bottom: var(--s5);
+  padding: var(--s4);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: 0.96rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.empty {
+  padding: var(--s5);
+  border: 1px dashed var(--control-line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}

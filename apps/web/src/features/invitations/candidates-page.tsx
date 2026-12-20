@@ -19,18 +19,20 @@ function BatchCandidates({ batchId }: { batchId: string }) {
   const { data, error, reload } = useLoad<Candidate[]>(`/api/batches/${batchId}/candidates`);
 
   return (
-    <>
-      <ErrorNotice message={error} />
-      {data ? (
-        <CandidateTable batchId={batchId} candidates={data} canInvite={canInvite} canDisable={admin} onChange={reload} />
-      ) : null}
+    <div className={canInvite ? 'bench with-side' : 'bench'}>
+      <div className="bench-list">
+        <ErrorNotice message={error} />
+        {data ? (
+          <CandidateTable batchId={batchId} candidates={data} canInvite={canInvite} canDisable={admin} onChange={reload} />
+        ) : null}
+      </div>
       {canInvite ? (
-        <div className="columns">
+        <div className="side glass">
           <InviteForm batchId={batchId} onInvited={reload} />
           <ImportForm batchId={batchId} onInvited={reload} />
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -45,14 +47,14 @@ export function CandidatesPage() {
     batches?.[0];
 
   return (
-    <Page title="Candidates" wide>
+    <Page title="Candidates">
       <ErrorNotice message={error} />
       {batches && !selected ? (
-        <p>No batches are available to you yet. A Training Manager creates batches and assigns coordinators.</p>
+        <p className="empty">No batches are available to you yet. A Training Manager creates batches and assigns coordinators.</p>
       ) : null}
       {selected ? (
         <>
-          <div className="field">
+          <div className="field batch-pick">
             <label htmlFor="batch">Batch</label>
             <select id="batch" value={selected.id} onChange={(event) => setParams({ batch: event.target.value })}>
               {batches?.map((batch) => (

@@ -1,8 +1,10 @@
 import { STAFF_ROLES, type StaffRole } from '@mavericks/shared';
 import { useState } from 'react';
 import { api } from '../../api/client.ts';
+import { DataTable } from '../../ui/data-table.tsx';
 import { ConfirmButton, ErrorNotice, Field, useAction } from '../../ui/forms.tsx';
 import { Page } from '../../ui/page.tsx';
+import { StatusChip } from '../../ui/status-chip.tsx';
 import { useLoad } from '../../ui/use-load.ts';
 import { ROLE_NAMES, type StaffMember } from './types.ts';
 
@@ -11,7 +13,7 @@ type Perform = (work: () => Promise<unknown>) => void;
 function AddPerson({ pending, perform }: { pending: boolean; perform: Perform }) {
   const [values, setValues] = useState({ email: '', name: '', role: 'coordinator' as StaffRole });
   return (
-    <section aria-labelledby="add-person">
+    <section className="add-bar glass" aria-labelledby="add-person">
       <h2 id="add-person">Add a person or role</h2>
       <form
         onSubmit={(event) => {
@@ -57,46 +59,57 @@ function AddPerson({ pending, perform }: { pending: boolean; perform: Perform })
   );
 }
 
-function PersonRow({ person, pending, perform }: { person: StaffMember; pending: boolean; perform: Perform }) {
-  const access = (verb: 'disable' | 'enable') =>
-    perform(() => api(`/api/admin/users/${person.id}/${verb}`, { method: 'POST' }));
+interface PersonProps {
+  person: StaffMember;
+  pending: boolean;
+  perform: Perform;
+}
+
+function RoleButtons({ person, pending, perform }: PersonProps) {
   const removeRole = (role: StaffRole) =>
     perform(() => api(`/api/admin/staff/${person.id}/roles/${role}`, { method: 'DELETE' }));
   return (
-    <tr>
-      <th scope="row">{person.name}</th>
-      <td>{person.email}</td>
-      <td>{person.status === 'active' ? 'Active' : 'Disabled'}</td>
-      <td>
-        <div className="row-actions">
-          {person.roles.map((role) => (
-            <ConfirmButton
-              key={role}
-              label={`Remove ${ROLE_NAMES[role]} role from ${person.name}`}
-              question="Remove this role?"
-              confirmLabel="Yes, remove"
-              disabled={pending}
-              onConfirm={() => removeRole(role)}
-            />
-          ))}
-        </div>
-      </td>
-      <td>
-        {person.status === 'active' ? (
-          <ConfirmButton
-            label={`Disable ${person.name}`}
-            question="Sign them out and block access?"
-            confirmLabel="Yes, disable"
-            disabled={pending}
-            onConfirm={() => access('disable')}
-          />
-        ) : (
-          <button type="button" className="secondary" disabled={pending} onClick={() => access('enable')}>
-            Enable {person.name}
-          </button>
-        )}
-      </td>
-    </tr>
+    <div className="row-actions">
+      {person.roles.map((role) => (
+        <ConfirmButton
+          key={role}
+          label={
+            <>
+              Remove {ROLE_NAMES[role]} role<span className="visually-hidden"> from {person.name}</span>
+            </>
+          }
+          question="Remove this role?"
+          confirmLabel="Yes, remove"
+          disabled={pending}
+          onConfirm={() => removeRole(role)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function AccessButton({ person, pending, perform }: PersonProps) {
+  const access = (verb: 'disable' | 'enable') =>
+    perform(() => api(`/api/admin/users/${person.id}/${verb}`, { method: 'POST' }));
+  if (person.status !== 'active') {
+    return (
+      <button type="button" className="secondary" disabled={pending} onClick={() => access('enable')}>
+        Enable<span className="visually-hidden"> {person.name}</span>
+      </button>
+    );
+  }
+  return (
+    <ConfirmButton
+      label={
+        <>
+          Disable<span className="visually-hidden"> {person.name}</span>
+        </>
+      }
+      question="Sign them out and block access?"
+      confirmLabel="Yes, disable"
+      disabled={pending}
+      onConfirm={() => access('disable')}
+    />
   );
 }
 
@@ -110,25 +123,28 @@ export function PeoplePage() {
     });
 
   return (
-    <Page title="People" wide>
+    <Page title="People">
       <ErrorNotice message={error ?? loadError} />
-      <div className="table-scroll" tabIndex={0} role="region" aria-label="Staff list">
-        <table>
-          <caption>Staff with access</caption>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Email</th>
-              <th scope="col">Status</th>
-              <th scope="col">Roles</th>
-              <th scope="col">Access</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data?.map((person) => <PersonRow key={person.id} person={person} pending={pending} perform={perform} />)}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        region="Staff list"
+        caption="Staff with access"
+        columns={['Name', 'Email', 'Status', 'Roles', 'Access']}
+        rows={(data ?? []).map((person) => ({
+          key: person.id,
+          cells: [
+            person.name,
+            person.email,
+            person.status === 'active' ? (
+              <StatusChip tone="ok">Active</StatusChip>
+            ) : (
+              <StatusChip tone="bad">Disabled</StatusChip>
+            ),
+            <RoleButtons person={person} pending={pending} perform={perform} />,
+            <AccessButton person={person} pending={pending} perform={perform} />,
+          ],
+        }))}
+        rowHeader
+      />
       <AddPerson pending={pending} perform={perform} />
     </Page>
   );

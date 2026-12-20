@@ -1,0 +1,96 @@
+/* The frame shared by every view: header, brand, theme toggle and the page. */
+.shell {
+  /* Keeps the page's bottom margin inside, so the ground reaches the end of a long screen. */
+  display: flow-root;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  padding: var(--s2) var(--gutter);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.brand img {
+  display: block;
+  width: auto;
+  height: 3.6rem;
+}
+
+.product {
+  max-width: 8rem;
+  margin: 0;
+  padding-left: var(--s3);
+  border-left: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.segments {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.segments button {
+  min-height: 1.85rem;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.segments button:hover:not(:disabled) {
+  background: var(--surface-sunk);
+}
+
+.segments button[aria-pressed='true'],
+.segments button[aria-pressed='true']:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.page {
+  width: 100%;
+  padding: var(--s5) var(--gutter) var(--s7);
+}
+
+.page h1 {
+  animation: rise var(--normal) var(--ease);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(0.4rem);
+  }
+}
+
+.shell > [role='status'] {
+  padding: var(--s5) var(--gutter);
+}

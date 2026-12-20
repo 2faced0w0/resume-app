@@ -1,7 +1,10 @@
-import { Navigate, NavLink, Outlet } from 'react-router';
+import type { ReactNode } from 'react';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { useSession } from '../../session/session.tsx';
+import { Masthead } from '../../ui/masthead.tsx';
 import { Page } from '../../ui/page.tsx';
 import { SignOutButton } from '../../ui/sign-out.tsx';
+import { viewFor } from '../../ui/view.ts';
 
 const ADMIN_LINKS = [
   ['/staff/admin/people', 'People'],
@@ -15,24 +18,43 @@ export function useStaff() {
   return me?.type === 'staff' ? me : null;
 }
 
+function StaffNav({ admin, className, children }: { admin: boolean; className: string; children?: ReactNode }) {
+  return (
+    <nav className={className} aria-label="Staff">
+      <NavLink to="/staff" end>
+        Candidates
+      </NavLink>
+      {(admin ? ADMIN_LINKS : []).map(([to, label]) => (
+        <NavLink key={to} to={to}>
+          {label}
+        </NavLink>
+      ))}
+      {children}
+    </nav>
+  );
+}
+
 export function StaffLayout() {
   const { me } = useSession();
+  const view = viewFor(useLocation().pathname);
   if (!me) return <Navigate to="/staff/sign-in" replace />;
   if (me.type !== 'staff') return <Navigate to="/" replace />;
-  const links = me.roles.includes('admin') ? ADMIN_LINKS : [];
+  const admin = me.roles.includes('admin');
+  // The Training Manager screens put navigation in a side rail; the others put it in the header.
   return (
     <>
-      <nav className="staff-nav" aria-label="Staff">
-        <NavLink to="/staff" end>
-          Candidates
-        </NavLink>
-        {links.map(([to, label]) => (
-          <NavLink key={to} to={to}>
-            {label}
-          </NavLink>
-        ))}
-        <SignOutButton />
-      </nav>
+      {view === 'control' ? (
+        <>
+          <Masthead />
+          <StaffNav admin={admin} className="rail">
+            <SignOutButton />
+          </StaffNav>
+        </>
+      ) : (
+        <Masthead trailing={<SignOutButton />}>
+          <StaffNav admin={admin} className="tabs" />
+        </Masthead>
+      )}
       <Outlet />
     </>
   );

@@ -1,3 +1,5 @@
+import { DataTable } from '../../ui/data-table.tsx';
+
 export interface ImportRow {
   row: number;
   candidateId: string;
@@ -16,33 +18,17 @@ export function ImportPreview({ rows, pending, onSend }: Props) {
   const valid = rows.filter((row) => row.errors.length === 0).length;
   return (
     <>
-      <div className="table-scroll" tabIndex={0} role="region" aria-label="Spreadsheet preview">
-        <table>
-          <caption>
-            {valid} of {rows.length} rows can be invited
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Row</th>
-              <th scope="col">Candidate ID</th>
-              <th scope="col">Name</th>
-              <th scope="col">Email</th>
-              <th scope="col">Problem</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.row} className={row.errors.length > 0 ? 'row-error' : undefined}>
-                <th scope="row">{row.row}</th>
-                <td>{row.candidateId}</td>
-                <td>{row.name}</td>
-                <td>{row.email}</td>
-                <td>{row.errors.join('; ') || 'None'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        region="Spreadsheet preview"
+        caption={`${valid} of ${rows.length} rows can be invited`}
+        columns={['Row', 'Candidate ID', 'Name', 'Email', 'Problem']}
+        rows={rows.map((row) => ({
+          key: row.row,
+          className: row.errors.length > 0 ? 'row-error' : undefined,
+          cells: [row.row, row.candidateId, row.name, row.email, row.errors.join('; ') || 'None'],
+        }))}
+        rowHeader
+      />
       <button type="button" disabled={pending || valid === 0} onClick={onSend}>
         Send {valid} {valid === 1 ? 'invitation' : 'invitations'}
       </button>

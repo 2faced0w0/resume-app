@@ -5,6 +5,7 @@ import { DocumentAcceptance, type LegalText } from '../../ui/documents.tsx';
 import { ConfirmButton, ErrorNotice, useAction } from '../../ui/forms.tsx';
 import { NewPasswordForm } from '../../ui/new-password.tsx';
 import { Page } from '../../ui/page.tsx';
+import { Steps } from '../../ui/steps.tsx';
 import { useLinkToken } from '../../ui/use-link-token.ts';
 
 interface Invitation {
@@ -95,15 +96,13 @@ export function Onboarding() {
   }
   if (invitation.step === 'password') {
     return (
-      <Page title="Set your password">
-        <p className="step">Step 2 of 2</p>
+      <Page title="Set your password" above={<Steps current={2} total={2} />}>
         <NewPasswordForm onSave={setPassword} />
       </Page>
     );
   }
   return (
-    <Page title="Consent and agreement">
-      <p className="step">Step 1 of 2</p>
+    <Page title="Consent and agreement" above={<Steps current={1} total={2} />}>
       <p>Welcome, {invitation.name}. Please read both documents before you continue.</p>
       <ErrorNotice message={error} />
       <DocumentAcceptance documents={invitation.documents} pending={pending} onAccept={(ids) => void accept(ids)}>

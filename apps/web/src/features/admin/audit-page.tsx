@@ -1,3 +1,4 @@
+import { DataTable } from '../../ui/data-table.tsx';
 import { ErrorNotice } from '../../ui/forms.tsx';
 import { Page } from '../../ui/page.tsx';
 import { useLoad } from '../../ui/use-load.ts';
@@ -20,33 +21,22 @@ export function AuditPage() {
   };
 
   return (
-    <Page title="Audit log" wide>
+    <Page title="Audit log">
       <ErrorNotice message={events.error ?? staff.error} />
-      <div className="table-scroll" tabIndex={0} role="region" aria-label="Audit events">
-        <table>
-          <caption>The 100 most recent events</caption>
-          <thead>
-            <tr>
-              <th scope="col">When</th>
-              <th scope="col">Who</th>
-              <th scope="col">Action</th>
-              <th scope="col">Target</th>
-            </tr>
-          </thead>
-          <tbody>
-            {events.data?.map((event) => (
-              <tr key={event.id}>
-                <td>
-                  <time dateTime={event.at}>{new Date(event.at).toLocaleString('en-GB')}</time>
-                </td>
-                <td>{who(event.actorId)}</td>
-                <td>{event.action}</td>
-                <td>{event.target}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        region="Audit events"
+        caption="The 100 most recent events"
+        columns={['When', 'Who', 'Action', 'Target']}
+        rows={(events.data ?? []).map((event) => ({
+          key: event.id,
+          cells: [
+            <time dateTime={event.at}>{new Date(event.at).toLocaleString('en-GB')}</time>,
+            who(event.actorId),
+            event.action,
+            event.target,
+          ],
+        }))}
+      />
     </Page>
   );
 }

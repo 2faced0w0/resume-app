@@ -141,6 +141,42 @@ describe('candidates', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: /revoke invitation for asha/i }));
   });
 
+  test('keeps focus on the same button once a confirmed action has finished', async () => {
+    fakeApi({
+      ...candidatePage,
+      'GET /api/me': staff(['coordinator'], ['b1']),
+      'POST /api/batches/b1/candidates/c1/revoke': { data: { revoked: true } },
+    });
+    renderAt('/staff');
+    await userEvent.click(await screen.findByRole('button', { name: /revoke invitation for asha/i }));
+
+    await press(/yes, revoke/i);
+    await screen.findByText(/invitation revoked for asha/i);
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: /revoke invitation for asha/i })),
+    );
+  });
+
+  test('moves focus to the list when a confirmed action removes its button', async () => {
+    const api = fakeApi({
+      ...candidatePage,
+      'GET /api/me': staff(['coordinator'], ['b1']),
+      'POST /api/batches/b1/candidates/c1/revoke': () => {
+        api.set('GET /api/batches/b1/candidates', { data: [{ ...asha, revoked: true }] });
+        return { data: { revoked: true } };
+      },
+    });
+    renderAt('/staff');
+    await userEvent.click(await screen.findByRole('button', { name: /revoke invitation for asha/i }));
+
+    await press(/yes, revoke/i);
+    await screen.findByRole('cell', { name: 'Revoked' });
+
+    expect(screen.queryByRole('button', { name: /revoke invitation for asha/i })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Candidate list' }));
+  });
+
   test('goes back to sign-in when the session has ended', async () => {
     const api = fakeApi({
       ...candidatePage,

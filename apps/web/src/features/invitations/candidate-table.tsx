@@ -1,7 +1,9 @@
 import type { OnboardingState } from '@mavericks/shared';
 import { useState } from 'react';
 import { api } from '../../api/client.ts';
+import { DataTable } from '../../ui/data-table.tsx';
 import { ConfirmButton, ErrorNotice, Notice, useAction } from '../../ui/forms.tsx';
+import { StatusChip, type Tone } from '../../ui/status-chip.tsx';
 
 export interface Candidate {
   userId: string;
@@ -14,16 +16,16 @@ export interface Candidate {
   expiresAt: string | null;
 }
 
-const STATES: Record<OnboardingState, string> = {
-  invited: 'Invited',
-  consented: 'Documents accepted',
-  declined: 'Declined',
-  expired: 'Invitation expired',
-  activated: 'Account set up',
-  profile_in_progress: 'Profile in progress',
-  ready: 'Ready',
-  stale: 'Update needed',
-  disabled: 'Disabled',
+const STATES: Record<OnboardingState, { label: string; tone: Tone }> = {
+  invited: { label: 'Invited', tone: 'info' },
+  consented: { label: 'Documents accepted', tone: 'info' },
+  declined: { label: 'Declined', tone: 'bad' },
+  expired: { label: 'Invitation expired', tone: 'warn' },
+  activated: { label: 'Account set up', tone: 'ok' },
+  profile_in_progress: { label: 'Profile in progress', tone: 'info' },
+  ready: { label: 'Ready', tone: 'ok' },
+  stale: { label: 'Update needed', tone: 'warn' },
+  disabled: { label: 'Disabled', tone: 'bad' },
 };
 const NOT_YET_ACTIVE: ReadonlySet<OnboardingState> = new Set(['invited', 'consented', 'declined', 'expired']);
 
@@ -93,7 +95,11 @@ function RowActions({ candidate, actions, canInvite, canDisable }: { candidate: 
       ) : null}
       {canInvite && open ? (
         <ConfirmButton
-          label={`Revoke invitation for ${candidate.name}`}
+          label={
+            <>
+              Revoke invitation<span className="visually-hidden"> for {candidate.name}</span>
+            </>
+          }
           question="The link stops working. Revoke?"
           confirmLabel="Yes, revoke"
           disabled={pending}
@@ -102,7 +108,11 @@ function RowActions({ candidate, actions, canInvite, canDisable }: { candidate: 
       ) : null}
       {canDisable && candidate.state !== 'disabled' ? (
         <ConfirmButton
-          label={`Disable ${candidate.name}`}
+          label={
+            <>
+              Disable<span className="visually-hidden"> {candidate.name}</span>
+            </>
+          }
           question="Sign them out and block access?"
           confirmLabel="Yes, disable"
           disabled={pending}
@@ -111,7 +121,7 @@ function RowActions({ candidate, actions, canInvite, canDisable }: { candidate: 
       ) : null}
       {canDisable && candidate.state === 'disabled' ? (
         <button type="button" className="secondary" disabled={pending} onClick={() => actions.setAccess(candidate, 'enable')}>
-          Enable {candidate.name}
+          Enable<span className="visually-hidden"> {candidate.name}</span>
         </button>
       ) : null}
     </div>
@@ -120,43 +130,27 @@ function RowActions({ candidate, actions, canInvite, canDisable }: { candidate: 
 
 export function CandidateTable({ batchId, candidates, canInvite, canDisable, onChange }: Props) {
   const actions = useCandidateActions(batchId, onChange);
-  if (candidates.length === 0) return <p>No candidates in this batch yet.</p>;
+  if (candidates.length === 0) return <p className="empty">No candidates in this batch yet.</p>;
   const controls = canInvite || canDisable;
+  const columns = ['Candidate ID', 'Name', 'Email', 'Status', 'Invitation', ...(controls ? ['Actions'] : [])];
+  const rows = candidates.map((candidate) => ({
+    key: candidate.userId,
+    cells: [
+      candidate.candidateId,
+      candidate.name,
+      candidate.email,
+      <StatusChip tone={STATES[candidate.state].tone}>{STATES[candidate.state].label}</StatusChip>,
+      invitationText(candidate),
+      ...(controls
+        ? [<RowActions candidate={candidate} actions={actions} canInvite={canInvite} canDisable={canDisable} />]
+        : []),
+    ],
+  }));
   return (
     <>
       <ErrorNotice message={actions.error} />
       {actions.message ? <Notice kind="info">{actions.message}</Notice> : null}
-      <div className="table-scroll" tabIndex={0} role="region" aria-label="Candidate list">
-        <table>
-          <caption>Candidates in this batch</caption>
-          <thead>
-            <tr>
-              <th scope="col">Candidate ID</th>
-              <th scope="col">Name</th>
-              <th scope="col">Email</th>
-              <th scope="col">Status</th>
-              <th scope="col">Invitation</th>
-              {controls ? <th scope="col">Actions</th> : null}
-            </tr>
-          </thead>
-          <tbody>
-            {candidates.map((candidate) => (
-              <tr key={candidate.userId}>
-                <th scope="row">{candidate.candidateId}</th>
-                <td>{candidate.name}</td>
-                <td>{candidate.email}</td>
-                <td>{STATES[candidate.state]}</td>
-                <td>{invitationText(candidate)}</td>
-                {controls ? (
-                  <td>
-                    <RowActions candidate={candidate} actions={actions} canInvite={canInvite} canDisable={canDisable} />
-                  </td>
-                ) : null}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable region="Candidate list" caption="Candidates in this batch" columns={columns} rows={rows} rowHeader />
     </>
   );
 }
