@@ -4,6 +4,7 @@ import { candidateRoutes } from './modules/auth/candidate-routes.ts';
 import { staffRoutes } from './modules/auth/staff-routes.ts';
 import { invitationRoutes } from './modules/invitations/invitation-routes.ts';
 import { onboardingRoutes } from './modules/onboarding/onboarding-routes.ts';
+import { profileRoutes } from './modules/profile/profile-routes.ts';
 import { buildApp } from './platform/app.ts';
 import { loadConfig } from './platform/config.ts';
 import { smtpMailer } from './platform/email.ts';
@@ -23,6 +24,7 @@ const modules = [
   invitationRoutes(deps),
   onboardingRoutes(deps),
   candidateRoutes(deps),
+  profileRoutes(db),
 ];
 const app = buildApp({
   config,

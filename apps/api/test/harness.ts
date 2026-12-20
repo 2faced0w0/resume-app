@@ -50,7 +50,7 @@ export async function staffCaller(
 
 export async function callerFor(app: FastifyInstance, db: PrismaClient, userId: string) {
   const session = await createSession(db, userId);
-  return (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object) =>
+  return (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>
     app.inject({
       method,
       url,

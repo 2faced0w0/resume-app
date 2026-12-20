@@ -67,6 +67,39 @@ model User {
   acceptances Acceptance[]
   sessions    Session[]
   resetTokens PasswordResetToken[]
+  profile     Profile?
+}
+
+enum VersionSource {
+  candidate
+  training_upload
+  resume_import
+}
+
+/// One working profile per candidate. `draft` is validated against the shared draftSchema before it is written.
+model Profile {
+  userId      String           @id @db.Uuid
+  draft       Json
+  /// Raised on every save, so a second browser tab cannot overwrite newer work without knowing.
+  revision    Int              @default(1)
+  updatedAt   DateTime         @default(now())
+  confirmedAt DateTime?
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions    ProfileVersion[]
+}
+
+/// A published copy of the profile. Versions are never changed, only added.
+model ProfileVersion {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @db.Uuid
+  version   Int
+  content   Json
+  authorId  String?       @db.Uuid
+  source    VersionSource
+  createdAt DateTime      @default(now())
+  profile   Profile       @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, version])
 }
 
 model RoleAssignment {

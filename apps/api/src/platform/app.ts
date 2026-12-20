@@ -94,7 +94,9 @@ export function buildApp({ config, db, routes, logger = false }: AppDeps): Fasti
   app.decorateRequest('csrfToken', null);
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
-    if (error instanceof AppError) return reply.status(error.status).send(fail(error.code, error.message));
+    if (error instanceof AppError) {
+      return reply.status(error.status).send(fail(error.code, error.message, error.fields));
+    }
     if (error instanceof ZodError) return reply.status(400).send(fail('invalid_input', 'Check the values sent'));
     if (error.statusCode && error.statusCode < 500) {
       return reply.status(error.statusCode).send(fail('bad_request', 'The request could not be processed'));
