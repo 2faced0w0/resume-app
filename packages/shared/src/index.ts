@@ -1,3 +1,4 @@
+export * from './page-budget.ts';
 export * from './profile.ts';
 
 /** `admin` is shown to people as "Training Manager". */
