@@ -7,6 +7,7 @@ import { PeoplePage } from './features/admin/people-page.tsx';
 import { Home, UpdatedDocuments } from './features/home/candidate-pages.tsx';
 import { CandidatesPage } from './features/invitations/candidates-page.tsx';
 import { Onboarding } from './features/onboarding/onboarding.tsx';
+import { ProfileBuilder } from './features/profile/profile-builder.tsx';
 import { CandidateSignIn } from './features/sign-in/candidate-sign-in.tsx';
 import { ForgotPassword, ResetPassword } from './features/sign-in/password-recovery.tsx';
 import { AdminOnly, StaffLayout } from './features/staff/staff-layout.tsx';
@@ -49,6 +50,7 @@ function Screens() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/documents" element={<UpdatedDocuments />} />
+          <Route path="/profile" element={<ProfileBuilder />} />
           <Route path="/staff/sign-in" element={<StaffSignIn />} />
           <Route path="*" element={<NotFound />} />
         </Route>

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { draftSchema, emptyProfile, type ProfileContent, submitIssues } from '@mavericks/shared';
+import { draftSchema, emptyProfile, pageBudget, type ProfileContent, submitIssues } from '@mavericks/shared';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { AppError } from '../../platform/errors.ts';
 import { recordAudit } from '../audit/audit.ts';
@@ -63,6 +63,10 @@ export function submitProfile(db: PrismaClient, userId: string, revision: number
     const issues = submitIssues(content);
     if (issues.length > 0) {
       throw new AppError(422, 'profile_incomplete', 'Some required details are missing or not valid', issues);
+    }
+
+    if (!pageBudget(content).fits) {
+      throw new AppError(422, 'profile_too_long', 'The resume no longer fits on one page. Shorten some sections.', ['page']);
     }
 
     const latest = await tx.profileVersion.findFirst({ where: { userId }, orderBy: { version: 'desc' } });

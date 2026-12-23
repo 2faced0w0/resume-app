@@ -1,0 +1,146 @@
+/* The resume builder: the form on the left, progress and a preview on the right. */
+[data-view='candidate'] .page.wide {
+  width: min(100% - 2rem, 76rem);
+}
+
+.builder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
+}
+
+@media (min-width: 62rem) {
+  .builder-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .builder-side {
+    position: sticky;
+    top: var(--s4);
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding-right: var(--s2);
+  }
+}
+
+[data-view='candidate'] .page > .builder-grid > form {
+  max-width: none;
+}
+
+.builder-form section,
+.builder-side section {
+  margin-bottom: var(--s5);
+}
+
+.builder-form h2,
+.builder-side h2 {
+  margin-bottom: var(--s3);
+  font-size: 1.15rem;
+}
+
+.entry {
+  margin: 0 0 var(--s4);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-sunk);
+}
+
+.entry legend {
+  padding-inline: var(--s2);
+  font-weight: 750;
+  text-transform: capitalize;
+}
+
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.field.check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.hint.count {
+  text-align: right;
+}
+
+.save {
+  margin: 0 0 var(--s3);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-s);
+  background: var(--info-bg);
+  color: var(--info-ink);
+  font-weight: 650;
+}
+
+.save-saved {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.save-invalid,
+.save-failed,
+.save-conflict {
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+meter {
+  width: 100%;
+  height: 1rem;
+}
+
+/* A sheet of paper in the same proportions as US Letter. It stays light in both themes, like the printed page. */
+.sheet {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: #fff;
+  color: #14122b;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  box-shadow: var(--shadow);
+}
+
+.sheet.over {
+  outline: 2px solid var(--danger);
+}
+
+.sheet p,
+.sheet ul {
+  margin: 0 0 0.3rem;
+}
+
+.sheet ul {
+  padding-left: 1.1rem;
+}
+
+.sheet-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.sheet-title,
+.sheet-contact {
+  color: #45416b;
+}
+
+.sheet-h {
+  margin-top: 0.5rem;
+  border-bottom: 1px solid #14122b;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sheet-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+}

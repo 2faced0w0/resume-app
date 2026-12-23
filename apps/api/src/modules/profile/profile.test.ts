@@ -122,6 +122,24 @@ describe('submitting', () => {
     expect(await db.profileVersion.count()).toBe(0);
   });
 
+  test('refuses a complete profile that no longer fits on one page and creates no version', async () => {
+    const long = 'word '.repeat(60).trim();
+    const role = (n: number) => ({ employer: `Firm ${n}`, role: 'Engineer', start: '2024-01', end: '2024-12', bullets: [long.slice(0, 216), long.slice(0, 216), long.slice(0, 216)] });
+    const crowded = {
+      ...complete(),
+      summary: long.slice(0, 450),
+      experience: [role(1), role(2), role(3)],
+      projects: [1, 2, 3, 4].map((n) => ({ name: `Project ${n}`, technologies: long.slice(0, 100), year: '2025', description: long.slice(0, 250) })),
+    };
+    await save(1, crowded);
+
+    const response = await call('POST', '/api/profile/submit', { revision: 2 });
+
+    expect(response.statusCode).toBe(422);
+    expect(response.json().error).toMatchObject({ code: 'profile_too_long' });
+    expect(await db.profileVersion.count()).toBe(0);
+  });
+
   test('publishes version 1, marks the candidate ready and writes an audit entry', async () => {
     await save(1, complete());
 

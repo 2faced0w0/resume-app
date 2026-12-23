@@ -1,4 +1,4 @@
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { api } from '../../api/client.ts';
 import { useSession } from '../../session/session.tsx';
 import { DocumentAcceptance, type LegalText } from '../../ui/documents.tsx';
@@ -14,7 +14,10 @@ export function Home() {
   if (!me.acceptedCurrentDocuments) return <Navigate to="/documents" replace />;
   return (
     <Page title="Welcome">
-      <p>You are signed in. The profile builder is the next part of this application and is not available yet.</p>
+      <p>You are signed in. Build your one-page resume here. Your work is saved as you go.</p>
+      <p>
+        <Link to="/profile">Open your resume</Link>
+      </p>
       <SignOutButton />
     </Page>
   );

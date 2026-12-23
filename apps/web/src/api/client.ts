@@ -3,11 +3,13 @@ import type { ApiResponse } from '@mavericks/shared';
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  readonly fields: string[];
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, fields: string[] = []) {
     super(message);
     this.status = status;
     this.code = code;
+    this.fields = fields;
   }
 }
 
@@ -50,10 +52,10 @@ export async function api<T>(path: string, { method = 'GET', body, headers = {} 
     throw unreachable();
   }
   if (!response.ok || !envelope.success) {
-    const { code = 'unknown', message = 'Something went wrong' } = envelope.error ?? {};
+    const { code = 'unknown', message = 'Something went wrong', fields = [] } = envelope.error ?? {};
     // "/api/me" is excluded: it is how the session is checked, so reacting to it would loop.
     if (code === 'sign_in_required' && path !== '/api/me') sessionEnded();
-    throw new ApiError(response.status, code, message);
+    throw new ApiError(response.status, code, message, fields);
   }
   return envelope.data as T;
 }
