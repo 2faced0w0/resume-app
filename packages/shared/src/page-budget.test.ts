@@ -78,7 +78,8 @@ describe('pageBudget', () => {
     expect(result.overflowPoints).toBeGreaterThan(0);
   });
 
-  test('a fresher with four projects, three degrees and a full internship is over', () => {
+  // Checked in Word: this prints on one page, with little room left.
+  test('a fresher with four projects, three degrees and a full internship still fits, mostly full', () => {
     const profile = typical();
     const fresher: ProfileContent = {
       ...profile,
@@ -88,7 +89,8 @@ describe('pageBudget', () => {
       education: Array.from({ length: 3 }, (_, i) => ({ ...profile.education[0]!, degree: `Degree ${i} ${text(80)}` })),
     };
 
-    expect(pageBudget(fresher).fits).toBe(false);
+    expect(pageBudget(fresher).fits).toBe(true);
+    expect(pageBudget(fresher).usedPercent).toBeGreaterThan(75);
   });
 
   test('keeps a safety margin below the physical page', () => {

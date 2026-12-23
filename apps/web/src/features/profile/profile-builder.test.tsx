@@ -71,6 +71,7 @@ describe('the resume builder', () => {
       summary: words.slice(0, 450),
       experience: [role, role, role],
       projects: Array(4).fill({ name: 'P', technologies: words.slice(0, 100), year: '2025', description: words.slice(0, 250) }),
+      certifications: Array(6).fill({ name: words.slice(0, 100), issuer: words.slice(0, 60), year: '2025' }),
     });
     open(crowded);
     await builder();
@@ -134,6 +135,18 @@ describe('the resume builder', () => {
       certifications: [{ name: 'Cloud Practitioner' }],
       skills: { languages: ['Java', 'Python'] },
     });
+  });
+
+  test('offers each submitted version as a Word file and a PDF', async () => {
+    open(complete(), { 'GET /api/profile/versions': { data: [{ version: 2, createdAt: '2026-12-20T10:00:00Z' }] } });
+    await builder();
+
+    const word = await screen.findByRole('link', { name: 'Download Word, version 2' });
+    const pdf = screen.getByRole('link', { name: 'Download PDF, version 2' });
+
+    expect(word.getAttribute('href')).toBe('/api/profile/versions/2/resume.docx');
+    expect(pdf.getAttribute('href')).toBe('/api/profile/versions/2/resume.pdf');
+    expect(pdf.hasAttribute('download')).toBe(true);
   });
 
   test('has no accessibility violations', async () => {

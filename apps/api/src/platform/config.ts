@@ -33,6 +33,9 @@ const schema = z
     ENTRA_CLIENT_ID: z.string().optional(),
     ENTRA_CLIENT_SECRET: z.string().optional(),
     ENTRA_REDIRECT_URI: z.string().optional(),
+    /** Which installed browser prints PDFs: a Playwright channel such as "msedge" or "chrome", or a path to one. */
+    PDF_BROWSER_CHANNEL: z.string().optional(),
+    PDF_BROWSER_PATH: z.string().optional(),
   })
   .refine((env) => env.STAFF_IDENTITY !== 'clerk' || env.APP_MODE === 'local', {
     path: ['STAFF_IDENTITY'],
@@ -74,6 +77,7 @@ export interface AppConfig {
   trustedProxy: string[] | null;
   clerk: { secretKey: string; publishableKey: string } | null;
   entra: { issuer: string; tenantId: string; clientId: string; clientSecret: string; redirectUri: string } | null;
+  pdfBrowser?: { channel?: string; executablePath?: string };
 }
 
 export function loadConfig(env: Record<string, string | undefined>): AppConfig {
@@ -107,5 +111,9 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
             redirectUri: data.ENTRA_REDIRECT_URI ?? '',
           }
         : null,
+    pdfBrowser: {
+      ...(data.PDF_BROWSER_CHANNEL ? { channel: data.PDF_BROWSER_CHANNEL } : {}),
+      ...(data.PDF_BROWSER_PATH ? { executablePath: data.PDF_BROWSER_PATH } : {}),
+    },
   };
 }

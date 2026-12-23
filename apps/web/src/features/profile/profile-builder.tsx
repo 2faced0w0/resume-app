@@ -143,6 +143,19 @@ function Editor({ initial, reload }: { initial: Loaded; reload: () => void }) {
               {versions.data.map((row) => (
                 <li key={row.version}>
                   Version {row.version}, {new Date(row.createdAt).toLocaleDateString()}
+                  <span className="downloads">
+                    {(['docx', 'pdf'] as const).map((format) => (
+                      <a
+                        key={format}
+                        className="button"
+                        href={`/api/profile/versions/${row.version}/resume.${format}`}
+                        aria-label={`Download ${format === 'docx' ? 'Word' : 'PDF'}, version ${row.version}`}
+                        download
+                      >
+                        Download {format === 'docx' ? 'Word' : 'PDF'}
+                      </a>
+                    ))}
+                  </span>
                 </li>
               ))}
             </ul>

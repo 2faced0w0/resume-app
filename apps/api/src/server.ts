@@ -5,6 +5,8 @@ import { staffRoutes } from './modules/auth/staff-routes.ts';
 import { invitationRoutes } from './modules/invitations/invitation-routes.ts';
 import { onboardingRoutes } from './modules/onboarding/onboarding-routes.ts';
 import { profileRoutes } from './modules/profile/profile-routes.ts';
+import { createPdfRenderer } from './modules/resume/pdf-renderer.ts';
+import { resumeRoutes } from './modules/resume/resume-routes.ts';
 import { buildApp } from './platform/app.ts';
 import { loadConfig } from './platform/config.ts';
 import { smtpMailer } from './platform/email.ts';
@@ -18,6 +20,7 @@ const clerk = config.clerk
   : null;
 const entra = config.entra ? createEntraProvider(config.entra) : null;
 const deps = { config, db, mailer: smtpMailer(config.smtpUrl, config.mailFrom) };
+const pdf = createPdfRenderer(config.pdfBrowser);
 const modules = [
   staffRoutes({ config, db, clerk, entra }),
   adminRoutes(db),
@@ -25,6 +28,7 @@ const modules = [
   onboardingRoutes(deps),
   candidateRoutes(deps),
   profileRoutes(db),
+  resumeRoutes(db, pdf.print),
 ];
 const app = buildApp({
   config,
@@ -33,4 +37,5 @@ const app = buildApp({
   routes: (scope) => modules.forEach((register) => register(scope)),
 });
 
+app.addHook('onClose', () => pdf.close());
 await app.listen({ port: config.port, host: '127.0.0.1' });

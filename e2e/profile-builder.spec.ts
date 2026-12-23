@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { acceptAndSetPassword, expect, inviteThroughScreen, signIn, test } from './support.ts';
 
 test('a candidate builds a resume, sees the page meter, submits it and finds it again after reloading', async ({ browser, db, page, world }) => {
@@ -24,6 +25,16 @@ test('a candidate builds a resume, sees the page meter, submits it and finds it 
   await expect(page.getByText(/of one page used/)).toBeVisible();
   await submit.click();
   await expect(page.getByText('Submitted as version 1.')).toBeVisible();
+
+  for (const [label, extension, start] of [
+    ['Download Word, version 1', 'docx', 'PK'],
+    ['Download PDF, version 1', 'pdf', '%PDF'],
+  ] as const) {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: label }).click()]);
+    expect(download.suggestedFilename()).toBe(`Asha-Rao-resume-v1.${extension}`);
+    const file = await readFile(await download.path());
+    expect(file.subarray(0, start.length).toString('latin1')).toBe(start);
+  }
 
   const shots = process.env.SHOTS_DIR ?? 'test-results/screens';
   await page.setViewportSize({ width: 1440, height: 1000 });

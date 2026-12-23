@@ -14,7 +14,8 @@ const saveBody = z.strictObject({ revision, content: draftSchema });
 const submitBody = z.strictObject({ revision });
 const versionParams = z.object({ version: z.coerce.number().int().positive() });
 
-const own = {
+/** Route setting for anything a candidate may do only to their own profile. */
+export const own = {
   config: {
     access: {
       action: 'profile.own',
@@ -23,7 +24,7 @@ const own = {
   },
 };
 
-function candidateId(request: FastifyRequest): string {
+export function candidateId(request: FastifyRequest): string {
   if (!request.actor) throw new AppError(401, 'sign_in_required', 'Please sign in');
   return request.actor.userId;
 }
